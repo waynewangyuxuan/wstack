@@ -8,10 +8,11 @@ import subprocess
 import sys
 import tempfile
 import threading
-from dataclasses import dataclass
+import urllib.parse
+from dataclasses import dataclass, field
 from typing import Callable
 
-TIMEOUT_SECONDS = 900
+HOME = os.path.expanduser("~")
 
 
 class CallFailed(Exception):
@@ -19,93 +20,198 @@ class CallFailed(Exception):
 
 
 @dataclass(frozen=True)
+class Request:
+    prompt: str
+    model: str | None
+    effort: str | None
+    read: str | None
+    schema: dict | None
+    timeout: int
+
+
+@dataclass(frozen=True)
 class Call:
     argv: list[str]
-    stdin: str | None
+    stdin: str
     read_answer: Callable[[str], str]
+    env: dict[str, str] = field(default_factory=dict)
+    cleanup: Callable[[], None] = lambda: None
 
 
-def json_field(field: str, ok: Callable[[dict], bool]) -> Callable[[str], str]:
-    def read(stdout: str) -> str:
+@dataclass(frozen=True)
+class Cli:
+    home: str
+    build: Callable[[Request, str], Call]
+    catalog: Callable[[], list[str]]
+    efforts: tuple[str, ...] | None
+
+
+def run_quietly(argv: list[str]) -> str:
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=60,
+                              stdin=subprocess.DEVNULL).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+CLAUDE_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+GROK_EFFORTS = ("low", "medium", "high", "xhigh")
+
+
+def claude_catalog() -> list[str]:
+    return ["models: the aliases fable, opus, sonnet, or a full model name",
+            f"effort: {' '.join(CLAUDE_EFFORTS)}"]
+
+
+def codex_catalog() -> list[str]:
+    try:
+        listed = [m for m in json.loads(run_quietly(["codex", "debug", "models"]))["models"]
+                  if m.get("visibility") == "list"]
+    except (json.JSONDecodeError, KeyError):
+        return ["models: could not read `codex debug models`"]
+    default = min(listed, key=lambda m: m.get("priority", 99))["slug"] if listed else None
+    return [f"{m['slug']}{' (default)' if m['slug'] == default else ''}: effort "
+            + " ".join(e["effort"] for e in m["supported_reasoning_levels"])
+            for m in listed]
+
+
+def grok_catalog() -> list[str]:
+    names = [line.strip(" *-") for line in run_quietly(["grok", "models"]).splitlines()
+             if line.strip().startswith(("*", "- "))]
+    return [f"models: {', '.join(names) or 'could not read `grok models`'}",
+            f"effort: {' '.join(GROK_EFFORTS)} (default high)"]
+
+
+def claude(req: Request, scratch: str) -> Call:
+    argv = ["claude", "-p", "--output-format", "json", "--safe-mode", "--disable-slash-commands",
+            "--strict-mcp-config", "--no-session-persistence", "--permission-mode", "dontAsk",
+            "--tools", "Read,Grep,Glob" if req.read else ""]
+    if req.model:
+        argv += ["--model", req.model]
+    if req.effort:
+        argv += ["--effort", req.effort]
+    if req.schema:
+        argv += ["--json-schema", json.dumps(req.schema)]
+
+    def read_answer(stdout: str) -> str:
         reply = json.loads(stdout)
-        if not ok(reply):
-            raise CallFailed(stdout.strip()[:2000])
-        return reply[field].strip()
-    return read
+        if reply.get("is_error"):
+            raise CallFailed(f"claude: {reply.get('result') or reply.get('subtype')}")
+        if req.schema:
+            return json.dumps(reply["structured_output"], ensure_ascii=False)
+        return reply["result"].strip()
+    return Call(argv, req.prompt, read_answer)
 
 
-def claude(prompt: str, model: str | None, read: bool, _scratch: str) -> Call:
-    argv = ["claude", "-p", "--output-format", "json", "--no-session-persistence",
-            "--strict-mcp-config", "--permission-mode", "dontAsk",
-            "--tools", "Read,Grep,Glob" if read else ""]
-    if model:
-        argv += ["--model", model]
-    return Call(argv, prompt, json_field("result", lambda r: not r.get("is_error")))
-
-
-def codex(prompt: str, model: str | None, read: bool, scratch: str) -> Call:
+def codex(req: Request, scratch: str) -> Call:
     answer_file = os.path.join(scratch, "answer.txt")
-    argv = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--color", "never",
-            "-s", "read-only", "-o", answer_file]
-    if model:
-        argv += ["-m", model]
+    argv = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config",
+            "--color", "never", "-s", "read-only", "-o", answer_file]
+    if req.model:
+        argv += ["-m", req.model]
+    if req.effort:
+        argv += ["-c", f'model_reasoning_effort="{req.effort}"']
+    if req.schema:
+        schema_file = os.path.join(scratch, "schema.json")
+        with open(schema_file, "w") as f:
+            json.dump(req.schema, f)
+        argv += ["--output-schema", schema_file]
     argv.append("-")
 
     def read_answer(_stdout: str) -> str:
         with open(answer_file) as f:
             return f.read().strip()
-    return Call(argv, prompt, read_answer)
+    return Call(argv, req.prompt, read_answer)
 
 
-def grok(prompt: str, model: str | None, read: bool, scratch: str) -> Call:
+def grok(req: Request, scratch: str) -> Call:
+    argv = ["grok", "--output-format", "json", "--no-memory", "--no-subagents", "--no-plan",
+            "--disable-web-search", "--permission-mode", "dontAsk"]
+    if req.read:
+        argv += ["--tools", "read_file,grep,list_dir", "--disallowed-tools", "search_tool,use_tool"]
+    else:
+        argv += ["--tools", "read_file", "--disallowed-tools", "read_file,search_tool,use_tool"]
+    if req.model:
+        argv += ["-m", req.model]
+    if req.effort:
+        argv += ["--effort", req.effort]
+    if req.schema:
+        argv += ["--json-schema", json.dumps(req.schema)]
     prompt_file = os.path.join(scratch, "prompt.txt")
     with open(prompt_file, "w") as f:
-        f.write(prompt)
-    argv = ["grok", "--prompt-file", prompt_file, "--output-format", "json",
-            "--no-memory", "--no-subagents"]
-    argv += ["--permission-mode", "plan"] if read else ["--tools", ""]
-    if model:
-        argv += ["-m", model]
-    return Call(argv, None, json_field("text", lambda r: r.get("stopReason") == "end_turn"))
+        f.write(req.prompt)
+    argv += ["--prompt-file", prompt_file]
+
+    def read_answer(stdout: str) -> str:
+        reply = json.loads(stdout)
+        if reply.get("type") == "error":
+            raise CallFailed(f"grok: {reply.get('message')}")
+        if reply.get("stopReason") != "end_turn":
+            raise CallFailed(f"grok stopped with {reply.get('stopReason')}: {reply.get('text', '')[:500]}")
+        return reply["text"].strip()
+
+    def forget_session() -> None:
+        if not req.read:
+            encoded = urllib.parse.quote(os.path.realpath(scratch), safe="")
+            shutil.rmtree(os.path.join(HOME, ".grok", "sessions", encoded), ignore_errors=True)
+    return Call(argv, "", read_answer, {"GROK_DISABLE_AUTOUPDATER": "1"}, forget_session)
 
 
-def agy(prompt: str, model: str | None, read: bool, _scratch: str) -> Call:
-    if read:
-        raise CallFailed("agy cannot be held read-only, so it does not take --read")
-    argv = ["agy", "--output-format", "json", "--sandbox"]
-    if model:
-        argv += ["--model", model]
-    argv.append("--print=" + prompt)
-    return Call(argv, None, json_field("response", lambda r: r.get("status") == "SUCCESS"))
-
-
-CLIS: dict[str, Callable[[str, str | None, bool, str], Call]] = {
-    "claude": claude, "codex": codex, "grok": grok, "agy": agy,
+CLIS: dict[str, Cli] = {
+    "claude": Cli(os.path.join(HOME, ".claude"), claude, claude_catalog, CLAUDE_EFFORTS),
+    "codex": Cli(os.path.join(HOME, ".codex"), codex, codex_catalog, None),
+    "grok": Cli(os.path.join(HOME, ".grok"), grok, grok_catalog, GROK_EFFORTS),
 }
 
 
-def ask(cli: str, prompt: str, model: str | None, read: str | None) -> str:
+def blocked(name: str) -> str | None:
+    if not shutil.which(name):
+        return f"{name} is not installed"
+    home = CLIS[name].home
+    try:
+        fd, probe = tempfile.mkstemp(dir=home, prefix=".wayne-models-probe-")
+        os.close(fd)
+        os.unlink(probe)
+    except OSError:
+        return (f"{name} cannot write {home}, so this command runs inside a sandbox. "
+                f"The CLI keeps its login there and needs the network: run the same command outside the sandbox.")
+    return None
+
+
+def ask(name: str, req: Request) -> str:
     with tempfile.TemporaryDirectory(prefix="wayne-models-") as scratch:
-        call = CLIS[cli](prompt, model, read is not None, scratch)
-        cwd = read or scratch
+        call = CLIS[name].build(req, scratch)
         try:
-            stdin = {"input": call.stdin} if call.stdin is not None else {"stdin": subprocess.DEVNULL}
-            done = subprocess.run(call.argv, capture_output=True, text=True, cwd=cwd,
-                                  timeout=TIMEOUT_SECONDS, **stdin)
+            done = subprocess.run(call.argv, input=call.stdin, capture_output=True, text=True,
+                                  cwd=req.read or scratch, timeout=req.timeout,
+                                  env={**os.environ, **call.env})
         except subprocess.TimeoutExpired:
-            raise CallFailed(f"{cli} gave no answer within {TIMEOUT_SECONDS}s")
-        if done.returncode != 0:
-            raise CallFailed(f"{cli} exited {done.returncode}: {(done.stderr or done.stdout).strip()[-2000:]}")
+            raise CallFailed(f"{name} gave no answer within {req.timeout}s; raise --timeout or lower --effort")
+        finally:
+            call.cleanup()
+        if done.returncode != 0 and not done.stdout.strip().startswith("{"):
+            raise CallFailed(f"{name} exited {done.returncode}: {(done.stderr or done.stdout).strip()[-1500:]}")
         try:
             return call.read_answer(done.stdout)
         except (json.JSONDecodeError, KeyError, OSError) as e:
-            raise CallFailed(f"{cli} answer unreadable ({e}): {done.stdout.strip()[:2000]}")
+            raise CallFailed(f"{name} answer unreadable ({e}): {(done.stdout or done.stderr).strip()[:1500]}")
+
+
+def request_from(args, prompt: str) -> Request:
+    schema = None
+    if args.schema:
+        with open(args.schema) as f:
+            schema = json.load(f)
+    return Request(prompt, args.model, args.effort, args.read, schema, args.timeout)
 
 
 def cmd_list(_args) -> int:
-    for name in CLIS:
-        path = shutil.which(name)
-        print(f"{name}\t{path or 'missing'}")
+    for name, cli in CLIS.items():
+        reason = blocked(name)
+        print(f"{name}: {reason or 'ready'}")
+        if not reason:
+            for line in cli.catalog():
+                print(f"  {line}")
     return 0
 
 
@@ -115,7 +221,7 @@ def cmd_ask(args) -> int:
         print("models ask: the prompt is read from stdin and was empty", file=sys.stderr)
         return 2
     try:
-        print(ask(args.cli, prompt, args.model, args.read))
+        print(ask(args.cli, request_from(args, prompt)))
     except CallFailed as e:
         print(f"models ask: {e}", file=sys.stderr)
         return 1
@@ -151,21 +257,22 @@ def answered_ids(path: str) -> set:
 
 def cmd_batch(args) -> int:
     with open(args.prompt) as f:
-        template = f.read()
+        template = f.read().rstrip()
     items = read_items(args.items)
     done = answered_ids(args.out)
     todo = [item for item in items if item["id"] not in done]
-    print(f"models batch: {len(done & {i['id'] for i in items})} already answered, {len(todo)} to run", file=sys.stderr)
+    print(f"models batch: {len(items) - len(todo)} already answered, {len(todo)} to run", file=sys.stderr)
 
     lock = threading.Lock()
     failures = 0
 
     def run(item: dict) -> None:
         nonlocal failures
-        prompt = f"{template.rstrip()}\n\n{json.dumps(item, ensure_ascii=False)}\n"
+        req = request_from(args, f"{template}\n\n{json.dumps(item, ensure_ascii=False)}\n")
         row = {"id": item["id"], "cli": args.cli, "model": args.model}
         try:
-            row["answer"] = ask(args.cli, prompt, args.model, args.read)
+            answer = ask(args.cli, req)
+            row["answer"] = json.loads(answer) if req.schema else answer
         except CallFailed as e:
             row["error"] = str(e)
         with lock:
@@ -185,13 +292,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="models")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("list", help="which model CLIs are installed").set_defaults(run=cmd_list)
+    sub.add_parser("list", help="which CLIs are ready here, with their models and effort levels").set_defaults(run=cmd_list)
 
     def common(p):
         p.add_argument("cli", choices=CLIS)
         p.add_argument("--model")
+        p.add_argument("--effort", help="reasoning effort, such as low, medium or high")
+        p.add_argument("--timeout", type=int, default=900, metavar="SECONDS", help="per call; default 900")
         p.add_argument("--read", metavar="DIR", type=os.path.abspath,
                        help="let the model read files in DIR; without it the model sees an empty folder")
+        p.add_argument("--schema", metavar="FILE", help="JSON Schema the answer must match; the answer is then JSON")
 
     p_ask = sub.add_parser("ask", help="one prompt from stdin, the answer on stdout")
     common(p_ask)
@@ -206,6 +316,15 @@ def main() -> int:
     p_batch.set_defaults(run=cmd_batch)
 
     args = parser.parse_args()
+    if args.command == "list":
+        return args.run(args)
+    efforts = CLIS[args.cli].efforts
+    if args.effort and efforts and args.effort not in efforts:
+        print(f"models: {args.cli} takes --effort {', '.join(efforts)}", file=sys.stderr)
+        return 2
+    if reason := blocked(args.cli):
+        print(f"models: {reason}", file=sys.stderr)
+        return 3
     return args.run(args)
 
 
