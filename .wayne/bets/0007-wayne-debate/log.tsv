@@ -1,0 +1,9 @@
+ts	decision	why	evidence	result
+2026-11-29	Spike: all three CLIs search the web headless	wayne-models disables web search on every CLI; debaters need it	scratchpad web/c.json x.txt g.json	claude 12s, codex 17s, grok 6s, all found Node 26.13.1 with a source
+2026-11-29	A model that did not debate writes the summary; the starting agent only when every ready model debated	The starting agent is often the same vendor as a debater	user message	-
+2026-11-29	Two debaters only	agy is gone, so four vendors are not available	user message	-
+2026-11-29	Each debate runs as a bet; transcripts in its debate/	User: the debate process and result are a bet	user message	No separate store location
+2026-11-29	SKILL.md only, no debate script	User: the skill text guides the calls; per-side prompts may come later	user message	debate-script scope removed
+2026-11-29	Debates get their own folder .wayne/debates/, not a bet	Debates come before bets, would be blocked by the open bet, and their records are cited later; user chose debates/	user message	wayne-store lists debates/
+2026-11-29	models --web: claude WebSearch+WebFetch, codex web_search live, grok web tools; codex gets web_search disabled plus features.apps=false without it	codex searched without --web through its apps connector	scratchpad web2/cx.off cx.on gk.off cl.schema	green: on answers with source on all three, off says NO-WEB
+2026-11-29	Web search on for every call; no --web flag	User: the script should not limit the headless agent; web on by default is fine	user message	codex uses live search instead of its cached default
