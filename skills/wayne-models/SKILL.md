@@ -21,7 +21,7 @@ Example. Inside Codex's sandbox, `models ask claude` exits 3 with "claude cannot
 
 ## The model sees only what it is given
 
-Without `--read`, the model runs in an empty folder, so everything it needs goes in the prompt or the item. `--read DIR` lets it read files in DIR and never write.
+Without `--read`, the model runs in an empty folder, so everything it needs goes in the prompt or the item. `--read DIR` lets it read files in DIR and never write. Every call can search and read the web.
 
 Example. For an opposing review of a design, run `models ask codex --read . < review.txt`. The prompt names the files to read and asks what would break.
 
