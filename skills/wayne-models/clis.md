@@ -15,6 +15,7 @@ What each CLI adds and how it behaves under the script. Model names and effort l
 - By default it uses gpt-6.2-sol with no reasoning effort and answers a short prompt in about five seconds. Tested.
 - At `--effort ultra` it hands work to subagents on its own, which multiplies the cost of a batch. From `codex debug models`.
 - It ignores the user's config, so the user's MCP servers and plugins do not start on every call.
+- The script turns on live web search. Its default searches a cached index, which named an old Node.js line as the latest release. Tested on 2026-11-29.
 
 ## grok
 

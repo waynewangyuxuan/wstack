@@ -83,9 +83,10 @@ def grok_catalog() -> list[str]:
 
 
 def claude(req: Request, scratch: str) -> Call:
+    tools = ["WebSearch", "WebFetch"] + (["Read", "Grep", "Glob"] if req.read else [])
     argv = ["claude", "-p", "--output-format", "json", "--safe-mode", "--disable-slash-commands",
             "--strict-mcp-config", "--no-session-persistence", "--permission-mode", "dontAsk",
-            "--tools", "Read,Grep,Glob" if req.read else ""]
+            "--tools", ",".join(tools), "--allowedTools", "WebSearch,WebFetch"]
     if req.model:
         argv += ["--model", req.model]
     if req.effort:
@@ -106,7 +107,7 @@ def claude(req: Request, scratch: str) -> Call:
 def codex(req: Request, scratch: str) -> Call:
     answer_file = os.path.join(scratch, "answer.txt")
     argv = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config",
-            "--color", "never", "-s", "read-only", "-o", answer_file]
+            "--color", "never", "-s", "read-only", "-o", answer_file, "-c", 'web_search="live"']
     if req.model:
         argv += ["-m", req.model]
     if req.effort:
@@ -125,12 +126,9 @@ def codex(req: Request, scratch: str) -> Call:
 
 
 def grok(req: Request, scratch: str) -> Call:
+    tools = ["web_search", "web_fetch"] + (["read_file", "grep", "list_dir"] if req.read else [])
     argv = ["grok", "--output-format", "json", "--no-memory", "--no-subagents", "--no-plan",
-            "--disable-web-search", "--permission-mode", "dontAsk"]
-    if req.read:
-        argv += ["--tools", "read_file,grep,list_dir", "--disallowed-tools", "search_tool,use_tool"]
-    else:
-        argv += ["--tools", "read_file", "--disallowed-tools", "read_file,search_tool,use_tool"]
+            "--permission-mode", "dontAsk", "--tools", ",".join(tools), "--disallowed-tools", "search_tool,use_tool"]
     if req.model:
         argv += ["-m", req.model]
     if req.effort:
