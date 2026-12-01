@@ -1,6 +1,6 @@
 ---
 name: wayne-store
-description: Where a project's private working files live and how they are saved. Each repo keeps its ideas, bets, steering and verification in .wayne/, and one script mirrors that folder to a private repo with history. Use before reading .wayne/ for the first time in a session, after changing it, and when a repo seems to have none.
+description: Where a project's private working files live and how they are saved. Each repo keeps its ideas, bets, debates, steering and verification in .wayne/, and one script mirrors that folder to a private repo with history. Use before reading .wayne/ for the first time in a session, after changing it, and when a repo seems to have none.
 ---
 
 # Wayne store
@@ -11,6 +11,7 @@ A project's working files live in `.wayne/` of its repo, kept out of the team's 
 
 - `ideas/`: possible bets, one file each. Belongs to [wayne-idea](../wayne-idea/SKILL.md).
 - `bets/<NNNN>-<name>/`: one folder per bet. Belongs to [wayne-bet](../wayne-bet/SKILL.md).
+- `debates/<NNNN>-<name>/`: one folder per debate. Belongs to [wayne-debate](../wayne-debate/SKILL.md).
 - `steering/`: what every bet reads when it opens. `product.md` holds the product's intent and an index of decisions. `baseline.md` holds what past bets took against their budget and how they failed. Both stay short.
 - `verify/`: how to run the app and prove it works. Belongs to [wayne-verify](../wayne-verify/SKILL.md).
 
