@@ -128,7 +128,8 @@ def codex(req: Request, scratch: str) -> Call:
 def grok(req: Request, scratch: str) -> Call:
     tools = ["web_search", "web_fetch"] + (["read_file", "grep", "list_dir"] if req.read else [])
     argv = ["grok", "--output-format", "json", "--no-memory", "--no-subagents", "--no-plan",
-            "--permission-mode", "dontAsk", "--tools", ",".join(tools), "--disallowed-tools", "search_tool,use_tool"]
+            "--permission-mode", "dontAsk", "--allow", "web_fetch",
+            "--tools", ",".join(tools), "--disallowed-tools", "search_tool,use_tool"]
     if req.model:
         argv += ["-m", req.model]
     if req.effort:
