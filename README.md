@@ -1,27 +1,30 @@
-# wstack
+<h1 align="center">wstack</h1>
 
-The agent skills I use and shape through everyday work. They reflect how I want to build software with agents, and what it takes for me to trust the work.
+<p align="center">
+The agent skills I use and shape through everyday work.<br>
+They reflect how I build software with agents, and what it takes for me to trust the work.
+</p>
 
-## Philosophy
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/run-dark.svg">
+  <img alt="A run, from State 1 to its final state. The codebase grows clean, one verified commit at a time. Beside it, the run's workspace fills with notes, scratch scripts and raw output. At close, what should last moves into the repo, and the rest is kept as the run's record." src="assets/run-light.svg">
+</picture>
 
-Reading [pstack](https://github.com/cursor/plugins/tree/main/pstack) gave me a starting point I strongly agree with: **we should be able to trust an agent's work.** My reading of its many skills comes down to two commitments: reliable business behavior and a codebase that stays understandable as it grows.
+## The codebase is the memory
 
-**Verify the result.** An agent should be able to run the real application, exercise it as a user would, and inspect the outcome. That capability belongs to the repo: a verification skill that knows how to launch the app, drive its features, and collect evidence. It needs to evolve with the product, covering new behavior and correcting stale checks. Verification is part of the work, and maintaining the ability to verify is part of maintaining the repo.
+I don't ask an agent to keep a permanent memory of the whole repo. A document that tries to stand for the whole repo goes stale, and every run pays to read it. The codebase itself is the best memory: what was built and how lives in the code, and why lives in its history. One short page of the product's intent and decisions is all every run reads.
 
-**Always Day One.** With every new requirement, ask what the design would look like if that requirement had been known from the start. Reconsider the affected design as a whole, find where the behavior belongs, and reshape the code around it. Migrate the callers and remove the superseded paths. Each change should leave one coherent design. Accumulated patches and compatibility layers can turn a codebase into geological strata: every feature adds another layer that humans and agents must excavate to understand it.
+So the agent works in runs, which these skills call bets. A run has one goal, and two things change while it runs. The codebase grows clean, one verified commit at a time. Beside it, the run's own workspace collects whatever helps reach the goal: notes, scratch scripts, raw output. It can be messy and fall out of step with the code; that is what it is for. When the goal is reached, the run closes. What should last, such as a check worth keeping or a decision worth one line, moves into the repo. The rest stays in the run's record.
 
-Underlying this is a belief: **the codebase itself is context.** Names, data models, types, module boundaries, and existing patterns teach an agent how to make the next change.
+A run reads only its own workspace. Past runs are not read by default; they are there when I want to go back and see what an agent did and why.
 
-- **Make the code carry its meaning.** A comment can become an escape hatch: the agent explains confusing code and leaves the confusion intact. Improve the names, types, or structure until the explanation is unnecessary. Keep comments for reasons the code cannot express.
-- **Put knowledge into structures that can be checked.** Encode business concepts and valid states in the data model. Use types, lint rules, and tests to enforce constraints. Keep behavior traceable through meaningful interfaces; remove layers that add indirection without expressing domain knowledge. Markdown instructions should carry the judgment that these mechanisms cannot encode.
+## Write your own skills
 
-A codebase full of good patterns gives the next agent good examples to follow. The more knowledge its structure carries, the less we need to keep teaching the same engineering habits through extra context.
+I don't install other people's skills as they are. Only skills I wrote and keep revising reflect how I actually work.
 
-Every development task therefore carries another responsibility: **leave the codebase better than you found it.** Deliver the feature, improve the design you touch, and at minimum preserve its quality. Today's code becomes the context for tomorrow's work.
+I can't follow every detail an agent produces, so I have to own the flow. When something breaks, I need to tell whether the code is wrong, the project is wrong, or the agent is not working the way it should, and with my own skills I know which rule to change. When I want to see what an agent just did, I know which folder to open and which file to read. I can't vouch for every line in it, but I know how it was made, where it may go wrong, and where I can trust it.
 
-## What earns a place
-
-Every skill has to be:
+A skill copied from someone else may work, but you won't know why, and when it fails you won't know where. Build your own slowly, and make it yours. Every skill here has to be:
 
 - **Hand-made.** I've rewritten, cut, and made the decisions myself.
 - **Familiar.** I know when it runs and what it will do.
@@ -52,18 +55,28 @@ Passing checks is **green**. Running the real user path and inspecting the resul
 
 ## Skills
 
+How a piece of work flows:
+
 | Skill | Purpose |
 |---|---|
-| [wayne-language](skills/wayne-language/SKILL.md) | Choose the right language and express ideas clearly in Chinese or English. |
 | [wayne-mode](skills/wayne-mode/SKILL.md) | Choose the next action and route to the right skill. |
 | [wayne-idea](skills/wayne-idea/SKILL.md) | Capture ideas with their source context; surface the ones ready to start. |
 | [wayne-bet](skills/wayne-bet/SKILL.md) | Take one goal from a bounded commitment to a finished or dropped bet. |
-| [wayne-store](skills/wayne-store/SKILL.md) | Keep each project's `.wayne/` files and mirror them to one private repo. |
-| [wayne-code](skills/wayne-code/SKILL.md) | Keep data, boundaries, and code structure clear as the project changes. |
 | [wayne-verify](skills/wayne-verify/SKILL.md) | Run checks, drive the real app, and collect evidence. |
 | [wayne-git](skills/wayne-git/SKILL.md) | Commit at checkpoints, remove throwaway work, and deliver one PR per bet. |
+| [wayne-store](skills/wayne-store/SKILL.md) | Keep each project's `.wayne/` files and mirror them to one private repo. |
+
+Craft and tools:
+
+| Skill | Purpose |
+|---|---|
+| [wayne-code](skills/wayne-code/SKILL.md) | Keep data, boundaries, and code structure clear as the project changes. |
+| [wayne-language](skills/wayne-language/SKILL.md) | Choose the right language and express ideas clearly in Chinese or English. |
 | [wayne-models](skills/wayne-models/SKILL.md) | Call other models through headless CLIs, for one prompt or a batch. |
 | [wayne-debate](skills/wayne-debate/SKILL.md) | Debate one decision between two models, swap sides, and summarize what survived. |
+
+<details>
+<summary><b>Where the working files live</b></summary>
 
 Skills keep their main instructions short and load detailed rules when needed. Project context, bets, ideas, and verification live in `.wayne/`, excluded from the team's git through `.git/info/exclude`. `wayne-store` mirrors each project's `.wayne/` to one private repo, `~/wayne-store/`, so it has history and survives a lost machine. Add a private remote there to back it up:
 
@@ -73,7 +86,10 @@ git -C ~/wayne-store remote add origin <your private repo>
 
 Each save pulls first, so several machines can share the store. On a new machine, clone that repo to `~/wayne-store`.
 
-## Make changes
+</details>
+
+<details>
+<summary><b>Make changes</b></summary>
 
 Edit `skills/`. To try a change from this checkout:
 
@@ -86,6 +102,25 @@ After the change is merged, update from GitHub. This also restores GitHub as the
 ```bash
 npx skills add waynewangyuxuan/wstack -s "*"
 ```
+
+</details>
+
+## What I took from pstack
+
+Reading [pstack](https://github.com/cursor/plugins/tree/main/pstack) gave me a starting point I strongly agree with: **we should be able to trust an agent's work.** My reading of its many skills comes down to two commitments: reliable business behavior and a codebase that stays understandable as it grows.
+
+**Verify the result.** An agent should be able to run the real application, exercise it as a user would, and inspect the outcome. That capability belongs to the repo: a verification skill that knows how to launch the app, drive its features, and collect evidence. It needs to evolve with the product, covering new behavior and correcting stale checks. Verification is part of the work, and maintaining the ability to verify is part of maintaining the repo.
+
+**Always Day One.** With every new requirement, ask what the design would look like if that requirement had been known from the start. Reconsider the affected design as a whole, find where the behavior belongs, and reshape the code around it. Migrate the callers and remove the superseded paths. Each change should leave one coherent design. Accumulated patches and compatibility layers can turn a codebase into geological strata: every feature adds another layer that humans and agents must excavate to understand it.
+
+Underlying this is a belief: **the codebase itself is context.** Names, data models, types, module boundaries, and existing patterns teach an agent how to make the next change.
+
+- **Make the code carry its meaning.** A comment can become an escape hatch: the agent explains confusing code and leaves the confusion intact. Improve the names, types, or structure until the explanation is unnecessary. Keep comments for reasons the code cannot express.
+- **Put knowledge into structures that can be checked.** Encode business concepts and valid states in the data model. Use types, lint rules, and tests to enforce constraints. Keep behavior traceable through meaningful interfaces; remove layers that add indirection without expressing domain knowledge. Markdown instructions should carry the judgment that these mechanisms cannot encode.
+
+A codebase full of good patterns gives the next agent good examples to follow. The more knowledge its structure carries, the less we need to keep teaching the same engineering habits through extra context.
+
+Every development task therefore carries another responsibility: **leave the codebase better than you found it.** Deliver the feature, improve the design you touch, and at minimum preserve its quality. Today's code becomes the context for tomorrow's work.
 
 ## Sources
 
