@@ -1,0 +1,39 @@
+I'll argue for wiring wayne-debate into wayne-mode, and I'll pull sourced facts for that opening case first.
+
+Wire wayne-debate into the one stop wayne-mode already takes. When a costly product or technical choice has no clear winner, the mode starts the existing two-round debate on its own, keeps going on reversible work that does not depend on that choice, and puts the one-page summary at that stop. Every other case stays manual. That hook is what makes a debate show up when it helps, without a new ritual and without spending attention on debates nobody asked for.
+
+## Scarce attention goes to the decision
+
+**Fact.** In the online experiment Johnson and Goldstein report, agreement to donate was 42% when the default was not to donate and 82% when the default was to donate. A neutral form with no default sat at 79%. In their country table, effective consent was 12% in opt-in Germany and 99.99% in opt-out Austria, and 4.25% in opt-in Denmark against 91.73% in opt-out Sweden. Sources: [Science, 2003](https://www.science.org/doi/10.1126/science.1091721), [supplement table](https://www.science.org/action/downloadSupplement?doi=10.1126%2Fscience.1091721&file=johnson.som.pdf), experiment percentages as given by [The Decision Lab](https://thedecisionlab.com/intervention/how-default-settings-doubled-organ-donation-rates-in-the-us).
+
+**Reasoning.** A skill the user must name is an opt-in. The useful action is the one that requires a request, and the pattern above is that people do not take that action even when a no-default framing shows the willingness is there. Wiring the debate to the tie makes the check the path that needs no request. Saying “stop” is still available.
+
+**Fact.** Observing 24 information workers, Mark, Gonzalez, and Harris found that 57% of working spheres were interrupted, and that work resumed the same day still passed through more than two other activities first ([CHI 2005](https://doi.org/10.1145/1054972.1055017)). Mark later put the average time to get back to the task at 23 minutes and 15 seconds, with about 82% of interrupted work resumed the same day ([Fast Company](https://www.fastcompany.com/944128/worker-interrupted-cost-task-switching)).
+
+**Reasoning from the motion’s context.** Autonomy already stops the session for this kind of tie. “Want a debate?” would be a second interruption, and it is itself a debate the user did not ask for. The summary belongs in the stop that was going to happen anyway. Eight transcripts stay in the folder. The required read is one page, ending on the questions only the user can answer.
+
+**Fact.** In prospective-memory work, people who are asked afterward often still know what they meant to do and when, and still fail to do it, because nothing in the moment asks them to retrieve the intention ([Dismukes, NASA](https://humansystems.arc.nasa.gov/flightcognition/Publications/Dismukes_Remembrance_28Jan10.pdf)). Under load and interruptions, intentions drop within delays of 5 to 40 seconds, and rehearsal did not stop that drop ([Einstein, McDaniel, Williford, Pagan, and Dismukes, 2003](https://scispace.com/pdf/forgetting-of-intentions-in-demanding-situations-is-rapid-1cevn2erym.pdf)).
+
+**Reasoning.** “Use the debate skill when you are torn” is an intention with no cue, held across a session that is already fragmented. Some ties the user would have wanted checked never get a request. The later cost is a costly choice made with one model’s taste, which spends the same scarce attention on a weaker brief.
+
+## One rule, inside a flow that already exists
+
+**Fact.** Across 94 tests, an if-then plan (“if situation Y, then I do X”) raised goal attainment over a bare intention, d = 0.65 (Gollwitzer and Sheeran, 2006, [Advances in Experimental Social Psychology](https://www.sciencedirect.com/science/chapter/bookseries/abs/pii/S0065260106380021)).
+
+**Reasoning from the motion’s context.** The mode already names the situation: a costly choice with no clear winner. The wire is that if-then, carried out by the agent. The budget line is the second clause. “Urgent. The user is waiting” skips the debate. “No rush” allows it, because the user was going to see the result at the end anyway. “The user decides each design” stays a design review, since that line already spends their attention on purpose. Design contests, long specs, and mandatory delegation stay behind an ask, as “Not here” requires. No new command, no new folder type, no third set of models. The two-round cap and the one-page summary stay as they are.
+
+The lab result that rehearsal fails over a few seconds is about a person holding an intention in working memory. It is a different mechanism from a sentence in the mode that the agent executes when the cue appears. The meta-analysis is the one that matches a written rule.
+
+**Fact.** Decision makers disproportionately keep the status quo, in experiments and in real choices of health plans and retirement programs (Samuelson and Zeckhauser, 1988, [Journal of Risk and Uncertainty](https://link.springer.com/article/10.1007/BF00055564)).
+
+**Reasoning from the motion’s context.** “Not routed from wayne-mode yet” will stick if the default path never changes. A skill that sits beside the mode looks like less machinery only on the page. In the session it is a second product to remember, while the mode keeps stopping on ties and handing them over raw. One clause on an existing stop is the smaller workflow.
+
+## It runs at the tie, and only there
+
+**Fact.** Schwenk’s meta-analysis found devil’s advocacy, a structured critique of a proposed plan, more effective than a no-conflict expert approach. The same review did not find dialectical inquiry superior to that expert approach on ill-structured tasks ([Organizational Behavior and Human Decision Processes, 1990](https://www.sciencedirect.com/science/article/pii/074959789090051A)). Confirmation bias, in Nickerson’s review, is seeking or interpreting evidence in ways that favor a hypothesis already in hand ([Review of General Psychology, 1998](https://scispace.com/papers/confirmation-bias-a-ubiquitous-phenomenon-in-many-guises-18m0fi8wck)). In Wason’s 2-4-6 task, 6 of 29 participants announced the correct rule without first announcing a wrong one ([summary of Wason, 1960](https://www.cogn-iq.org/learn/theory/confirmation-bias/)).
+
+**Reasoning from the motion’s context.** Today’s baseline is one model, or two called by hand. That is the no-conflict expert, and it is also the path confirmation bias leaves in place. The wire should do what that evidence supports: at a costly tie, take the leading option, require the other side, then swap sides so a point one model made from one side only stays labeled as that model’s view. It should not open a free-form contest just because the agent is mildly unsure. Reversible work still goes ahead without a debate. One debate per tied choice, cited from the bet log, is the cap. Another round on the same question waits for the user to ask.
+
+**Fact.** A non-interruptive decision path embedded in the emergency workflow raised the share of physicians with at least one buprenorphine initiation from 34.0% to 44.4% (adjusted odds ratio 1.83, P = .01) among 599 physicians caring for 5,047 patients. The same paper reports that interruptive pop-ups add a task switch and often fire at the wrong moment ([Mayo Clinic Proceedings, 2023](https://www.sciencedirect.com/science/article/pii/S0025619623002549)).
+
+**Reasoning.** The debate is the content of a stop the mode already takes. It is not a pop-up on every fork, and it is not a tool the user must remember to open. Urgent bets skip it. The user’s attention is the one-page summary and the questions only they can answer. That is a debate used when it would help, inside the workflow they already run, with no extra procedure to learn.

@@ -7,3 +7,9 @@ ts	decision	why	evidence	result
 2026-11-29	Debates get their own folder .wayne/debates/, not a bet	Debates come before bets, would be blocked by the open bet, and their records are cited later; user chose debates/	user message	wayne-store lists debates/
 2026-11-29	models --web: claude WebSearch+WebFetch, codex web_search live, grok web tools; codex gets web_search disabled plus features.apps=false without it	codex searched without --web through its apps connector	scratchpad web2/cx.off cx.on gk.off cl.schema	green: on answers with source on all three, off says NO-WEB
 2026-11-29	Web search on for every call; no --web flag	User: the script should not limit the headless agent; web on by default is fine	user message	codex uses live search instead of its cached default
+2026-11-29	Checkpoint: a fresh agent ran debate 0001 from the skill text alone	Goal proof	.wayne/debates/0001-debate-in-mode/summary.md, local/timing.txt	9 calls ok first try; debaters 24-50s, grok summary 887s at high effort; summary 1000 words in English; local/ not ignored in wstack
+2026-11-29	Checkpoint: debate 0002, claude vs grok, codex summary	Compare models and summary time	.wayne/debates/0002-debate-in-mode-claude-grok/local/timing.txt	claude 77-100s, grok 194-331s, codex summary 56s with --read, Chinese, 3.8k chars
+2026-11-29	grok gets --allow web_fetch	Under dontAsk its web_fetch request cancelled the turn twice in debate 0002	scratchpad fetch/g	grok fetched the Node page
+2026-11-29	grok summary of 0001 with transcripts in the prompt	Test whether its 887s came from reading files one by one	scratchpad gsum/out.md	396s, 7.9k chars: faster but still over 5 minutes
+2026-11-29	claude writes the summary unless the user names another, --timeout 300	User: who summarizes does not matter, default claude	user message	-
+2026-11-29	claude summary of 0002 at high effort with --read	Check it fits --timeout 300	scratchpad csum/out.md	143s, Chinese, 5.6k chars

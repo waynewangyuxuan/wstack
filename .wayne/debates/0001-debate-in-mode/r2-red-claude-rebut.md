@@ -1,0 +1,26 @@
+# RED rebuttal
+
+**Blue 1 (start the debate at the existing stop): partly concede, reject the conclusion.** I concede the location: the "costly choice has no clear winner" stop in `wayne-mode.md` is where a debate becomes relevant, and Blue's filters are sound (run it if running settles it; ask if it is Wayne's preference). But those filters leave three judgments to the agent: that two options are "viable", that the disagreement is "researchable", and that it "could change which one wins". That is my opening point 1 restated as a rule. The trigger is still self-assessment, and LLMs overstate their certainty when asked to express it (https://arxiv.org/pdf/2306.13063). Blue's worry that "the agent has already framed the choice" counts against the motion: in an auto-debate the same agent writes the motion, so the framing is fixed before Wayne sees it. Blue also does not answer `wayne-debate.md`: "If the user gave no criteria, ask for them."
+
+**Blue 2 (authorize once through the budget; asking is itself an interruption): reject.**
+- The source does not carry the claim. Mark, Gudith and Klocke found interrupted tasks were completed faster with similar quality, at the price of more stress, frustration, time pressure and effort (https://www.merlot.org/merlot/viewMaterial.htm?id=938395, summarizing https://www.ics.uci.edu/~gmark/chi08-mark.pdf; the PDF itself did not render for me, so I rely on the summary). It measures interruptions during a task. At this stop, wayne-mode has already stopped and Wayne is already being addressed. A one-line offer inside that message adds no second interruption (my reasoning).
+- The auto-debate does not remove the stop. Its summary ends with "the questions only the user can answer" (`wayne-debate.md`). Wayne is stopped either way, but later and with more to read.
+- Blue's safeguards are new machinery: a time limit, a one-per-bet cap, a budget check, a timeout fallback. None of these exists in `wayne-bet.md`, whose budget line governs "how often it asks, how often it stops and waits, and how much it hands them to read". Blue concedes "a no-rush label by itself cannot justify that spend", so the existing budget line is not an authorization. A new one must be designed. That is criterion 2.
+- I concede one thing: if Wayne writes "debates allowed" into a bet's budget line himself, that is durable authorization. But that is the user calling it, in advance. It is not wayne-mode starting "on its own".
+
+**Blue 3 (it is only one route): reject the count, accept the concession.** Blue's own text lists a trigger in Autonomy, an exception to "Not here", a motion built from the bet's goal, a log link, and the caps from point 2. That matches the five additions I counted in my opening. Also, "use the existing bet goal and decision criteria" assumes criteria that are not there: a bet has a goal and a budget (`wayne-bet.md`), not per-decision criteria, so the agent would invent them. Most important, Blue writes: "ship the standalone skill under its current scope and add the route after proving the full workflow." That is my point 9. Both sides now agree that the motion should not be adopted today.
+
+**Blue 4 (judge by whether debates change decisions; heterogeneity helps): partly concede.**
+- I concede the heterogeneity finding and correct my own opening. Zhang et al. call model heterogeneity "a universal antidote to consistently improve current MAD frameworks" (https://arxiv.org/abs/2502.08788), which weakens my claim that wayne-debate's two-vendor design is a liability. Two limits remain. The headline result is still that debate often failed to beat single-agent baselines even with more compute (same source). And their Heter-MAD is one agent drawing on outputs from different models, not two vendors arguing assigned sides, so the transfer to wayne-debate is inference.
+- I concede the metric: record whether the debate changed the decision, and the elapsed time. But that measurement does not need auto-start. Manual debates already land in the bet's `log.tsv` (`wayne-debate.md`). Measuring by hand first costs nothing and gives the evidence Blue wants.
+- "Depends on Wayne remembering" is answered by the one-line offer at the stop, which Blue's opening does not address. With the offer, Wayne does not need to remember anything.
+
+## What still decides the motion
+
+Three things survived from both sides: the stop for a costly choice with no winner is the right place; cost must be bounded; routing waits until the skill is proven. The remaining difference is one step: at that stop, does the agent **start** the debate, or **offer** it in one line?
+
+- **Criterion 1:** the offer costs Wayne one word inside a message he was already getting. Auto-start costs up to nine model calls from his own five-hour limit (`wayne-models-clis.md`), and still ends in a stop.
+- **Criterion 2:** the offer fits the existing rule "Ask before starting one". Auto-start needs a trigger definition, a criteria source, caps and an exception.
+- **Criterion 3:** both surface the debate at the right moment. Only the offer lets Wayne supply the criteria the skill requires.
+
+Blue has shown that debates should be easy to reach at the stop. Blue has not shown that they should start unasked, and has conceded they should not start yet.
