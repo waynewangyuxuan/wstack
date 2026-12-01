@@ -21,4 +21,6 @@ What each CLI adds and how it behaves under the script. Model names and effort l
 
 - It is slow on hard prompts at its default effort, high. One design prompt took 17 minutes and 61,000 reasoning tokens; at `--effort low` it took 64 seconds. Tested on 2026-11-28.
 - `grok-4.7-build-fast` is its fast model, at twice the price. From grok's model list.
+- At `--effort high` one debate turn with web search took 3 to 5 minutes, and a summary of eight transcripts 7 to 15. Tested on 2026-11-29.
+- Its `web_fetch` asks for approval, so the script allows it. Without that, debate 0002 lost two turns.
 - A tool call that needs approval cancels its whole turn. The script gives it no tools, or only read tools with `--read`, so this does not happen. From grok's session records.
