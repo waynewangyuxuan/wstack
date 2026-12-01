@@ -81,10 +81,10 @@ Edit `skills/`. To try a change from this checkout:
 npx skills add .
 ```
 
-After committing and pushing, run the GitHub install command again to restore GitHub as the source. For later updates:
+After the change is merged, update from GitHub. This also restores GitHub as the source and installs skills added since. `npx skills update` would only refresh the skills already installed:
 
 ```bash
-npx skills update
+npx skills add waynewangyuxuan/wstack -s "*"
 ```
 
 ## Sources
