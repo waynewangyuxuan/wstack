@@ -28,6 +28,23 @@ def head(repo):
     return git(repo, "rev-parse", "--revs-only", "HEAD")
 
 
+def checkouts(root):
+    for entry in git(root, "worktree", "list", "--porcelain", "-z").split("\0\0"):
+        if not entry:
+            continue
+        fields = dict(item.split(" ", 1) for item in entry.split("\0") if " " in item)
+        path = Path(fields["worktree"])
+        if (path / ".git").exists():
+            yield path, fields.get("branch", "").removeprefix("refs/heads/")
+
+
+def tracks_records(root):
+    modes = {bool(git(path, "ls-files", "--", ".wayne")) for path, _ in checkouts(root)}
+    if len(modes) != 1:
+        raise RecordError("linked worktrees disagree on tracking .wayne/. Align their branches before syncing.")
+    return modes.pop()
+
+
 def project_id(root, common):
     url = origin(root)
     if not url:
@@ -119,7 +136,7 @@ def restore(store, mine, shared):
 def update(message, change=None):
     root = Path(git(".", "rev-parse", "--show-toplevel"))
     mine = root / ".wayne"
-    if git(root, "ls-files", "--", ".wayne"):
+    if tracks_records(root):
         if change:
             return change(mine)
         print("store: this repo commits .wayne itself; nothing to mirror")

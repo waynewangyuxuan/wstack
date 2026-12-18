@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "wayne-store/scripts"))
-from wayne_store import RecordError, exclusive, git, head, origin, run, update
+from wayne_store import RecordError, checkouts, exclusive, git, head, origin, run, update
 
 
 @dataclass(frozen=True)
@@ -32,14 +32,7 @@ class Bet:
 
 
 def workspaces(root):
-    for entry in git(root, "worktree", "list", "--porcelain", "-z").split("\0\0"):
-        if not entry:
-            continue
-        fields = dict(item.split(" ", 1) for item in entry.split("\0") if " " in item)
-        path = Path(fields["worktree"])
-        if not (path / ".git").exists():
-            continue
-        branch = fields.get("branch", "").removeprefix("refs/heads/")
+    for path, branch in checkouts(root):
         binding = Path(git(path, "rev-parse", "--absolute-git-dir")) / "wayne-bet"
         held = binding.read_text().strip() if binding.is_file() else ""
         yield Workspace(path, branch, binding, held)

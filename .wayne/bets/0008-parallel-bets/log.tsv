@@ -8,3 +8,4 @@ ts	decision	why	evidence	result
 2026-12-18	Route work by goal and workspace	The user should not have to say worktree to start another goal	skills/wayne-mode/SKILL.md	Four in flight by default at most, more on request, 87 local documentation links checked
 2026-12-18	Stop if private Git rules exclude a record	Refreshing would erase the only copy	cf3f752	Evidence log preserved, retry works, 15 tests pass
 2026-12-18	Read final outcomes even when the integration branch is not checked out	A squash can leave only an outdated open record visible	03e9b08	15 tests pass with either branch mounted
+2026-12-18	Reject inconsistent tracking modes before writes	A stale worktree could start a second number sequence	5a8ea1e	16 checks pass including a branch predating tracked .wayne
