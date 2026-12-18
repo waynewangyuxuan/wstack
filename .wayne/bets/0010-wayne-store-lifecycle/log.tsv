@@ -1,0 +1,3 @@
+ts	decision	why	evidence	result
+2026-12-18	Open a separate bet for wayne-store	Wayne wants to discuss the purpose of the records before choosing a fix	wstack-eval at a50a47d and skills/wayne-bet/rules/close.md	Open for discussion. No retention policy chosen.
+2026-12-18	Keep the evaluation workspace intact	The evaluation draft and local evidence belong to 0009	skills/wayne-bet/scripts/bet list in both worktrees, SHA-256 checks and .wayne/verify/scripts/test_parallel.py	Both see 0010 in its own workspace. Draft and local files unchanged. 17 checks passed.
