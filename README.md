@@ -14,7 +14,9 @@ They reflect how I build software with agents, and what it takes for me to trust
 
 I don't ask an agent to keep a permanent memory of the whole repo. A document that tries to stand for the whole repo goes stale, and every run pays to read it. The codebase itself is the best memory: what was built and how lives in the code, and why lives in its history. One short page of the product's intent and decisions is all every run reads.
 
-The agent works in runs, which these skills call [bets](skills/wayne-bet/SKILL.md). The codebase grows clean, one verified commit at a time. Each bet keeps its notes, scratch scripts and raw output in its own folder under `.wayne/bets/`. That folder can be messy and fall out of step with the code. When the bet closes, what should last, such as a check worth keeping or a decision worth one line, moves into the repo. The rest stays in the bet's record.
+The agent works in runs, which these skills call [bets](skills/wayne-bet/SKILL.md). Each bet keeps rough notes, prompts, scripts and small results as written in its own `notes/` directory. Large datasets, model weights, compiled apps and runtime state can stay in `local/`. The record keeps the means to fetch or build them again.
+
+At [close](skills/wayne-bet/rules/close.md), the agent asks what someone will need to do again. It integrates useful logic into the existing code, tools or tests and runs them without the bet's files. The originals stay with the bet. A short `summary.md` tells the story, links to the evidence and explains what can be recovered.
 
 By default the agent reads only the current bet's record. I can go back to earlier bets to see what an agent did and why.
 
@@ -100,7 +102,9 @@ Craft and tools:
 <details>
 <summary><b>Where the working files live</b></summary>
 
-Skills keep their main instructions short and load detailed rules when needed. Project context, bets, ideas, and verification live in `.wayne/`, excluded from the team's git through `.git/info/exclude`. `wayne-store` mirrors each project's `.wayne/` to one private repo, `~/wayne-store/`, so it has history and survives a lost machine. Add a private remote there to back it up:
+Project context, bets, ideas and verification live in `.wayne/`. Check where it goes before saving. Projects that track `.wayne/` themselves, including wstack, share the records through project Git. Check that their ignore rules cover `.wayne/**/local/`.
+
+For other projects, `wayne-store` excludes `.wayne/` from project Git through `.git/info/exclude` and mirrors the records to a private repo at `~/wayne-store/`. The mirror skips every `local/` directory. To back up the private repo, give it a private remote.
 
 ```bash
 git -C ~/wayne-store remote add origin <your private repo>
@@ -113,7 +117,9 @@ Each checkout refreshes its own files on sync. The [bet command](skills/wayne-be
 <details>
 <summary><b>Make changes</b></summary>
 
-Edit `skills/`. To try a change from this checkout:
+Edit `skills/`. Run [`scripts/check-links`](scripts/check-links) to check inline Markdown links to files in this README and the skills. Links from installed skills must stay within `skills/`. Pass one or more Markdown files to check just those files. The command flags links into `.wayne/**/local/` even when the target exists here. It skips external URLs and heading fragments.
+
+To try a change from this checkout:
 
 ```bash
 npx skills add .

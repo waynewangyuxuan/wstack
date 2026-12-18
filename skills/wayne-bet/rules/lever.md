@@ -13,15 +13,16 @@ A batch of similar edits, a migration, an analysis over many files or rows, a ch
 3. Make it safe to rerun, per wayne-code's idempotent rule.
 4. Run it yourself over every unit when it can. A deterministic script beats fanning out delegates to apply it by hand.
 5. When work must fan out to subagents, give them the lever as a short brief they all read: the recipe, how to verify, and what not to touch. Keep the brief outside their write scope.
-6. Decide where the lever goes by how long it is needed:
+6. Put the tool where its next user will look for it. Revisit the choice at [close](close.md).
 
    | Needed for | Goes to |
    |---|---|
-   | This bet only | `spikes/<bet>/`, a throwaway commit per wayne-git, deleted at close |
-   | Proving real paths again later | `.wayne/verify/scripts/`, per wayne-verify's adopt rule |
-   | The repo, long term | `scripts/<verb>-<noun>`, first line says what it does, registered in the repo's task entry point |
+   | Revisit this bet | Its `notes/`, including working drafts and rerun instructions |
+   | Temporary code that must run inside the project tree | [Disposable spike](../../wayne-git/rules/disposable.md) |
+   | Repeat a personal check across bets | The [verification recipe](../../wayne-verify/rules/adopt.md) and its tools |
+   | Use or maintain the project | The existing module, command, test suite or guide for that task |
 
-7. Citing this rule means a script is in the diff or in `spikes/`. If there is none, the rule was not applied.
+7. Record the command and observed result so a second person can run it.
 
 ## Example
 

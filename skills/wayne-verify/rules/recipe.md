@@ -24,7 +24,7 @@ Once per repo, write down how an agent starts the app, checks it, drives it, cap
    - **Launch.** The command that starts an isolated instance, how to tell it is ready, and how to stop it.
    - **Doctor.** One read-only check that this instance is ours, up and the right build. Run it before driving and after anything surprising.
    - **Drive.** The commands that act on the app, using stable handles: labels, routes, prompt strings, not coordinates.
-   - **Evidence and cleanup.** What to capture and where it is kept. Everything else a run makes or needs goes in a `local/` folder, which the store never saves: `.wayne/verify/local/` for what every run shares, such as the instance's data, a profile or installed dependencies, and `local/` inside a run's own folder for what belongs to that run. Cleanup stops what you started, never kills by process name, and never deletes the evidence.
+   - **Evidence and cleanup.** Keep observations and small outputs with the record. Use [local/](../../wayne-store/SKILL.md) for large resources and runtime state. Put shared setup in `.wayne/verify/local/` and run-specific state under that run's `local/`. Keep recovery steps with the record. Stop only what you started, never kill by process name, and never delete the evidence.
 5. Put shared helpers in `.wayne/verify/scripts/`. Prefer one control script that every feature calls for launch, doctor, drive and capture. Every script is executable and its usage appears in `recipe.md`.
 6. Run the recipe end to end once: green, launch, doctor, drive one real path, capture, clean up, then confirm the evidence still exists. A recipe never executed is a draft. Then write `Checked at: <commit>` as the first line of `recipe.md`, the commit it ran on.
 

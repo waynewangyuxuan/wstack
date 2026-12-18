@@ -3,5 +3,5 @@
 # this rule takes precedence over it.
 !.wayne/
 
-# What the work makes along the way is never a record (see wayne-store).
+# Keep bulky resources and per-checkout state out of project history.
 .wayne/**/local/

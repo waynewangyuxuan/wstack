@@ -7,7 +7,7 @@ description: Choose evidence for a change, run the real path and decide what is 
 
 Work is done when you have run the real thing and read the real result. This skill defines green and proven; wayne-git and wayne-mode use them and never redefine them.
 
-The repo's verification lives in `.wayne/verify/`, a personal folder kept out of the team's git with `.git/info/exclude`. If it exists, use it. If not, build it per [recipe](rules/recipe.md) before the first claim that something works.
+Use the project's tests and tools. Keep the recipe for running them and any personal checks in `.wayne/verify/`. Check [where the record is saved](../wayne-store/SKILL.md) before capturing evidence. If the [recipe](rules/recipe.md) is missing, build it before the first claim that something works.
 
 ## Always
 
@@ -27,4 +27,4 @@ The repo's verification lives in `.wayne/verify/`, a personal folder kept out of
 | A bet touches a user-facing feature; closing a bet | [features](rules/features.md) |
 | Something is broken and the cause is not known | [bug](rules/bug.md) |
 | Writing, changing or keeping a test | [tests](rules/tests.md) |
-| Closing a bet with spikes; a one-off script turned out to prove something | [adopt](rules/adopt.md) |
+| A check from an experiment or bet should run again | [adopt](rules/adopt.md) |
