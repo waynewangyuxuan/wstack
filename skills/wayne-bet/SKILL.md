@@ -30,7 +30,7 @@ One bet is open per repo, unless the user asks for parallel bets. Sort what come
 - During export-pdf, "Export the captions too." → a scope of this bet. It serves the goal.
 - During export-pdf, "Dark mode would be nice." Or you notice the image cache never empties. → an idea each, per [wayne-idea](../wayne-idea/SKILL.md). The bet goes on.
 
-Each bet is a folder in `.wayne/bets/`, and only the open one is read. Before the first read in a session, run the store script per [wayne-store](../wayne-store/SKILL.md): a fresh clone or worktree starts without `.wayne/`.
+Each bet is a folder in `.wayne/bets/`. Read only the current bet by default. For a project overview, [derive activity](../wayne-mode/rules/project.md) across open bets. Before the first read in a session, run the store script per [wayne-store](../wayne-store/SKILL.md): a fresh clone or worktree starts without `.wayne/`.
 
 ## Bet context
 
