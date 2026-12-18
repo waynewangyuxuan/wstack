@@ -10,7 +10,12 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
-LINK = re.compile(r'\]\(\s*(?:<([^>]+)>|((?:[^()\s]|\([^()]*\))+))(?:\s+"[^"]*")?\s*\)')
+LINK = re.compile(r"""
+    \]\(\s*
+    (?: <([^>]+)> | ((?:[^()\s]|\([^()]*\))+) )
+    (?: \s+ (?: "[^"]*" | '[^']*' | \([^()]*\) ) )?
+    \s*\)
+""", re.VERBOSE)
 
 
 def links(document: Path) -> Iterator[tuple[int, str]]:
@@ -29,14 +34,16 @@ def links(document: Path) -> Iterator[tuple[int, str]]:
 
 
 def target_error(document: Path, path: Path) -> str:
-    target = (document.parent / path).resolve()
-    if path.is_absolute() or not target.is_relative_to(ROOT):
-        return "expected a relative link inside the checkout"
-    if document.resolve().is_relative_to(SKILLS) and not target.is_relative_to(SKILLS):
-        return "expected a relative link inside skills/"
-    parts = target.relative_to(ROOT).parts
-    if parts[:1] == (".wayne",) and "local" in parts[1:]:
-        return "checkout-only material"
+    target = document.parent / path
+    # A symlink under local/ disappears even if its destination is saved.
+    for candidate in (Path(os.path.abspath(target)), target.resolve()):
+        if path.is_absolute() or not candidate.is_relative_to(ROOT):
+            return "expected a relative link inside the checkout"
+        if document.is_relative_to(SKILLS) and not candidate.is_relative_to(SKILLS):
+            return "expected a relative link inside skills/"
+        parts = candidate.relative_to(ROOT).parts
+        if parts[:1] == (".wayne",) and "local" in parts[1:]:
+            return "checkout-only material"
     if not target.exists():
         return "missing target"
     return ""
@@ -48,6 +55,7 @@ def main() -> int:
     documents = parser.parse_args().files or [ROOT / "README.md", *sorted(SKILLS.rglob("*.md"))]
     checked = failed = 0
     for document in documents:
+        document = document.parent.resolve() / document.name
         if not document.is_file():
             print(f"{document}: missing document", file=sys.stderr)
             failed += 1
