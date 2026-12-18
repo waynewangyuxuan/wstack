@@ -1,0 +1,3 @@
+ts	decision	why	evidence	result
+2026-12-18	Open one bet for parallel workspaces	Claims and saves need one end-to-end proof	ed50fe8	Four worktrees, no scheduler
+2026-12-18	Keep the round trip as a regression check	Protect existing records and private data	.wayne/verify/scripts/test_parallel.py	2 tests pass on ed50fe8
