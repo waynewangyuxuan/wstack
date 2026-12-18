@@ -4,7 +4,7 @@ Settle what is uncertain first, get one real path working end to end, then add o
 
 ## When
 
-`bet.md` is written and the first spike or code is next.
+Starting or resuming work on an open bet. On return, use `bet.md` and the relevant evidence in `log.tsv` to see what still needs work.
 
 ## Do
 

@@ -12,12 +12,20 @@ A project's working files live in `.wayne/` of its repo, kept out of the team's 
 - `ideas/`: possible bets, one file each. Belongs to [wayne-idea](../wayne-idea/SKILL.md).
 - `bets/<NNNN>-<name>/`: one folder per bet. Belongs to [wayne-bet](../wayne-bet/SKILL.md).
 - `debates/<NNNN>-<name>/`: one folder per debate. Belongs to [wayne-debate](../wayne-debate/SKILL.md).
-- `steering/`: what every bet reads when it opens. `product.md` holds the product's intent and an index of decisions. `baseline.md` holds what past bets took against their budget and how they failed. Both stay short.
+- `steering/`: what every bet reads when it opens. `product.md` holds project context. `baseline.md` holds what past bets took against their budget and how they failed. Both stay short.
 - `verify/`: how to run the app and prove it works. Belongs to [wayne-verify](../wayne-verify/SKILL.md).
 
 Nothing else goes in `.wayne/`.
 
 A folder named `local/` is never saved, wherever it sits in `.wayne/`. Put there what the work makes or needs along the way and is not a record: a test instance's data, caches, a browser profile, installed dependencies, raw output. These belong to one checkout, and some are large or hold secrets. Example: `bets/0007-export-pdf/local/` for one bet, `verify/runs/<run>/local/` for one verification run, `verify/local/` for what every run shares.
+
+## Project context
+
+Keep `.wayne/steering/product.md` to about one page. Start with the product's intent. Record only confirmed constraints that change how future bets are built or checked. These can include architectural boundaries, compatibility promises, shared conventions and the direction of a migration. Point to the guidance, code or history behind each constraint.
+
+Example. “New exports read the document model. Only v1 clients still use the DOM exporter (`docs/export-v2.md`).”
+
+Keep the decision index on that page. Run and check commands belong in `.wayne/verify/recipe.md`.
 
 ## The store script
 

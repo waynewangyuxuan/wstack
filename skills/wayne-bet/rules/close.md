@@ -10,6 +10,7 @@ The goal is proven, or the budget is spent.
 
 1. Decide the outcome. Done: wayne-verify proved the goal. Dropped: the budget was spent and the user gave no more. Dropped work that should continue becomes a new idea or a new bet, reshaped, never the same bet carried over.
 2. Package in a separate pass, ideally a fresh subagent given `bet.md`, `log.tsv` and the diff, so the agent that did the work doesn't grade it. Keep only conclusions the bet actually tested.
+   - **Project context.** Review `Context` in `bet.md`. Update `steering/product.md` only where a confirmed finding changes how future bets should work. Leave goal-specific details in `bet.md`.
    - **Decisions.** A decision future work must respect becomes one line in `steering/product.md`: number, date, short noun-phrase title, status, and a pointer to the PR or commit that holds its context and consequences. A reversed decision is marked superseded with a pointer to its replacement, never deleted.
    - **Baseline.** One line in `steering/baseline.md`: the bet, its budget against what it took of the user, and the main way it went wrong.
    - **Why.** The reasoning the team needs goes into the PR description, per wayne-git.

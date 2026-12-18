@@ -32,10 +32,16 @@ One bet is open per repo, unless the user asks for parallel bets. Sort what come
 
 Each bet is a folder in `.wayne/bets/`, and only the open one is read. Before the first read in a session, run the store script per [wayne-store](../wayne-store/SKILL.md): a fresh clone or worktree starts without `.wayne/`.
 
+## Bet context
+
+Use a few lines under `Context` in `bet.md` for constraints someone needs to finish this goal. Name the paths that must agree even if they share no code. Point out deliberate differences and where to check. Update or remove a line when the facts change. Keep decisions and evidence in `log.tsv`.
+
+On resuming, read `.wayne/steering/product.md` if present and the open bet's `bet.md`. Recheck any constraint whose source changed. If `Context` is missing, fill it as you learn.
+
 ## Read when
 
 | When | Read |
 |---|---|
 | Starting a bet; picking which ideas it covers; writing `bet.md` | [open](rules/open.md) |
-| `bet.md` is written and the first spike or code is next | [build](rules/build.md) |
+| Starting or resuming work on an open bet | [build](rules/build.md) |
 | The goal is proven or the budget is spent | [close](rules/close.md) |
