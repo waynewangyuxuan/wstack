@@ -270,6 +270,23 @@ class Worktrees(unittest.TestCase):
         self.call(self.main, STORE)
         self.assertEqual(self.git(self.store, "show", "HEAD:notes/verify/evidence.log"), "keep this")
 
+    def test_failed_push_keeps_local_ownership(self):
+        self.write(self.main, "ideas/seed.md", "seed")
+        self.call(self.main, STORE)
+        remote = self.home / "refuse-push"
+        self.git(self.home, "clone", "-q", str(self.store), str(remote))
+        self.git(remote, "config", "receive.denyCurrentBranch", "refuse")
+        self.git(self.store, "remote", "add", "origin", str(remote))
+        rejected = self.claim(self.main, check=False)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("0001-notes", self.call(self.main, BET, "list").stdout)
+        self.git(self.store, "remote", "remove", "origin")
+        self.git(self.main, "switch", "-qc", "new-branch")
+        again = self.call(self.main, BET, "open", "new", "New goal", "No rush", check=False)
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn("0001-notes", again.stderr)
+        self.assertIn("saved locally", rejected.stderr)
+
     def test_round_trip(self):
         self.write(self.main, "ideas/export.md", "PDF")
         self.write(self.main, "verify/local/cache", "private")
