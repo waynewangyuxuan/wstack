@@ -90,6 +90,28 @@ class Worktrees(unittest.TestCase):
         self.assertFalse(self.store.exists())
         self.assertEqual(self.git(self.main, "status", "--porcelain"), "")
 
+    def test_conflict_keeps_both_versions(self):
+        record = "steering/product.md"
+        self.write(self.main, record, "seed")
+        self.call(self.main, STORE)
+        other = self.checkout("search")
+        self.call(other, STORE)
+        self.write(self.main, record, "first")
+        self.write(other, record, "second")
+        self.call(self.main, STORE)
+        failed = self.call(other, STORE, check=False)
+        self.assertNotEqual(failed.returncode, 0, failed.stdout)
+        self.assertIn("product.md", failed.stderr)
+        self.assertEqual((other / ".wayne" / record).read_text(), "second\n")
+        self.assertEqual(self.git(self.store, "show", "HEAD:notes/" + record), "first")
+        self.assertEqual(self.git(self.store, "status", "--porcelain"), "")
+        self.write(other, record, "first")
+        self.call(other, STORE)
+        self.write(other, record, "combined")
+        self.call(other, STORE)
+        self.call(self.main, STORE)
+        self.assertEqual((self.main / ".wayne" / record).read_text(), "combined\n")
+
 
 if __name__ == "__main__":
     unittest.main()
