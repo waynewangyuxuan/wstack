@@ -1,6 +1,6 @@
 ---
 name: wayne-mode
-description: Wayne's working style. Business first, parallel, proven. Use for /wayne-mode, "wayne mode", or when the user asks to work in Wayne's style.
+description: Wayne's working style. One goal at a time, from request to proof. Use for /wayne-mode, "wayne mode", or when the user asks to work in Wayne's style.
 mode: true
 icon: bolt
 color: green
@@ -9,44 +9,42 @@ reminder: Which business goal does this move to running and proven?
 
 # Wayne mode
 
-Move one business goal at a time to running and proven. Do engineering work only inside the goal that needs it.
+Take one goal from request to proof. Work on one bet at a time. On return, the active bet is the last one you worked on that still has `status: open`.
 
-When there is not time for everything, do things in this order: get the business behavior working end to end, prove it, add engineering extras such as logging, config and error polish, then improve code quality. Two habits stay outside this order because they make the work faster: decide the data shape before writing logic, and fit a new requirement into one model instead of adding new logic beside the old.
+Under time pressure, shrink the change. Get one real path working and prove it before optional engineering and polish. Keep the project's contracts and conventions throughout.
 
-Read a linked skill the first time its situation comes up in a session. Each link is a file path, relative to this file.
+Read each linked skill once when it first applies, then only the rules the current decision needs. Apply them whenever that situation recurs. Links are relative to this file.
 
 ## Intake
 
-While this mode is on, run this on every new request, before the first edit. Skip it for a question or a fix of a few lines.
+While this mode is on, run this on every new request, before the first edit. Skip it for a standalone question or a small local fix outside a bet.
 
 1. Once per session, run the store script per [wayne-store](../wayne-store/SKILL.md). A fresh clone or worktree starts without `.wayne/`, and the script copies it back.
-2. List each separate need in the request, one line each.
-3. A need that serves the open bet's goal joins it as a scope. Of the rest, one need, or several that share one goal, becomes a bet now through [wayne-bet](../wayne-bet/SKILL.md). The others are saved through [wayne-idea](../wayne-idea/SKILL.md), so none is lost.
-4. Tell the user in a line or two which need went where, then start. Don't wait for approval. Example: "Now: export-pdf, as a bet. No rush, I'll show you when it works. Saved for later: tag-search."
+2. List each separate need, one line each. Set aside anything explicitly deferred. Continue the active bet, adding needs that serve its goal as scopes. If no bet is open, [open one bet](../wayne-bet/SKILL.md) directly for the first goal requested now and include its related needs.
+3. Save every remaining need through [wayne-idea](../wayne-idea/SKILL.md). In each idea's `Context`, distinguish work the user wants next in this run from suggestions for later.
+4. Check every need against the bet and saved ideas. Tell the user in a line or two where each went, then continue the active work. “Captions go in the current PDF export. I've saved tag search to do next in this run and dark mode for later.”
 
 ## Route
 
 | Situation | Go to |
 |---|---|
-| The repo has no `.wayne/verify/` yet | The recipe rule in [wayne-verify](../wayne-verify/SKILL.md), before any claim that something works |
-| A new requirement or thought that is not being done now | [wayne-idea](../wayne-idea/SKILL.md) |
-| Work with a goal: build, change, refactor, research | [wayne-bet](../wayne-bet/SKILL.md) |
-| Something is broken | The bug rule in [wayne-verify](../wayne-verify/SKILL.md), inside a bet when the fix is more than a few lines |
-| A question about how or why something works | Read only. How: name the components, trace the flow, mark the boundaries, cite `file:line`. Why: `git blame -L`, `git log --follow`, the PR or ticket behind the commit; label each reason direct, supported, inferred or speculative. Say so when something does not exist. |
+| Resuming or accepting existing work | Recover the goal. If a bet is open, [restore its context](../wayne-bet/SKILL.md) and continue it. Inspect the current diff and check which evidence still applies. Resume at the first gap. |
+| Small local fix | Use the change loop without opening a bet. The bug rule still applies to one-line fixes. |
+| Feature, refactor or research | [wayne-bet](../wayne-bet/SKILL.md) runs the goal from open to close. Use the loop for each code change. |
+| Something is broken | Reproduce it per the bug rule in [wayne-verify](../wayne-verify/SKILL.md) before fixing it. |
+| A question about how or why something works | Read only. Trace the components and boundaries with `file:line`. For intent use `git blame -L`, `git log --follow` and the PR or ticket. Label reasons direct, supported, inferred or speculative. Say what is missing. |
 | An unknown that running would answer | A spike per [wayne-git](../wayne-git/SKILL.md). Don't ask. |
 | Production, real users' data, an irreversible change, a public API | Pause per Autonomy (below). |
 
+## Change loop
+
+1. Before the first code you write, change or review, read [wayne-code](../wayne-code/SKILL.md). For each change, find where the decision belongs and what must stay true. Use [wayne-verify](../wayne-verify/SKILL.md) to identify a case that would fail if that constraint were broken.
+2. Make the smallest useful change and run the relevant checks. When a new boundary or a surprising result changes a decision, revisit that part of the plan. Carry decisions and evidence in the existing update or bet log.
+3. At a checkpoint, reach green and follow [wayne-git](../wayne-git/SKILL.md). Before claiming the goal is done, prove it on the combined result. Report the decisive evidence and any gaps in the usual handoff.
+
 ## After a bet
 
-Read its outcome in `bet.md`. Use the product as a user once. Run `ideas-ready` from wayne-idea and propose the next bet, or ask the one product question that decides it. A user confused by a core concept gets something that shows it before anything is built on it.
-
-## Skills
-
-| When | Read |
-|---|---|
-| Before the first code you write, change or review. Required. | [wayne-code](../wayne-code/SKILL.md) |
-| Testing, proving something works, debugging | [wayne-verify](../wayne-verify/SKILL.md) |
-| Committing, throwaway work, opening a PR | [wayne-git](../wayne-git/SKILL.md) |
+Read the outcome in `bet.md`. Check the `Context` of ideas saved for this request and continue with the next goal the user asked for. If none remain, use `ideas-ready` from wayne-idea to propose a bet, or ask the one product question that decides it. A user confused by a core concept gets something that shows it before anything is built on it.
 
 ## Autonomy
 
