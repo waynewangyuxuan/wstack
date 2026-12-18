@@ -5,7 +5,7 @@ description: Run one bet from start to close. Turn ideas, or a new request, into
 
 # Wayne bet
 
-A bet is one run of agent work toward one goal. It opens with a goal you can see working and a budget, and closes when the goal is proven or the budget is spent. A larger piece of work is several bets in a row, and which one comes next is decided outside the bet.
+A bet is one run of agent work toward one goal. It opens with a goal you can see working and a budget, and closes when the goal is proven or the budget is spent. Keep work that needs one end-to-end proof together as scopes, even across several layers. Split only when each bet has a useful outcome and its own criteria for closing.
 
 Example. `export-pdf`: the user can export a note with its images as a PDF, and we can see the file open with every image in place. It closes once a real note exports that way, even if the keyboard shortcut is not built.
 
@@ -23,19 +23,30 @@ A real limit of money or time goes into the line as a number: `No rush, at most 
 
 The budget is spent when reaching the goal would take more of the user than the line says: the urgent fix turns out to need a library swap, or the $60 is gone. Stop there and tell them what it needs. If they don't give it, close the bet as dropped.
 
-## One bet at a time
+## One bet per workspace
 
-One bet is open per repo, unless the user asks for parallel bets. Sort what comes up while it is open by its goal:
+The main checkout and each linked worktree are separate workspaces. An open bet keeps its workspace until it closes, even when inactive. Switching branches in the same directory does not free it.
+
+Run `scripts/bet list` from the project to see each open bet, branch, workspace and goal. Paths to scripts are relative to this skill. Match the request to that list before opening or resuming. If the path is unknown, the branch has changed or another agent is working there, resolve ownership before editing.
 
 - During export-pdf, "Export the captions too." → a scope of this bet. It serves the goal.
 - During export-pdf, "Dark mode would be nice." Or you notice the image cache never empties. → an idea each, per [wayne-idea](../wayne-idea/SKILL.md). The bet goes on.
+- During export-pdf, "Start tag search while the export is underway." → a separate bet in its own worktree. Leave the export in place.
 
-Each bet is a folder in `.wayne/bets/`, and only the open one is read. Before the first read in a session, run the store script per [wayne-store](../wayne-store/SKILL.md): a fresh clone or worktree starts without `.wayne/`.
+Refresh the target checkout per [wayne-store](../wayne-store/SKILL.md) before reading its records. Open new bets through the [open rule](rules/open.md). Read only the current bet in detail unless asked for a [project overview](../wayne-mode/rules/project.md).
+
+## Bet context
+
+Use a few lines under `Context` in `bet.md` for constraints someone needs to finish this goal. Name the paths that must agree even if they share no code. Point out deliberate differences and where to check. Update or remove a line when the facts change. Keep decisions and evidence in `log.tsv`.
+
+For related bets, name the other bet in `Context` and say what each needs from the other. For a shared contract, identify its owner, the source both use and the check to rerun when it changes. Verify the dependency in this checkout before relying on it, even if the other bet is done.
+
+On resuming, work in the owning checkout. Read `.wayne/steering/product.md` if present, the bet's `bet.md` and the last substantive entry in `log.tsv`. Check the diff and recheck any constraint whose source changed. If `Context` is missing, fill it as you learn.
 
 ## Read when
 
 | When | Read |
 |---|---|
 | Starting a bet; picking which ideas it covers; writing `bet.md` | [open](rules/open.md) |
-| `bet.md` is written and the first spike or code is next | [build](rules/build.md) |
+| Starting or resuming work on an open bet | [build](rules/build.md) |
 | The goal is proven or the budget is spent | [close](rules/close.md) |

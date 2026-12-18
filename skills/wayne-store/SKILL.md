@@ -12,18 +12,30 @@ A project's working files live in `.wayne/` of its repo, kept out of the team's 
 - `ideas/`: possible bets, one file each. Belongs to [wayne-idea](../wayne-idea/SKILL.md).
 - `bets/<NNNN>-<name>/`: one folder per bet. Belongs to [wayne-bet](../wayne-bet/SKILL.md).
 - `debates/<NNNN>-<name>/`: one folder per debate. Belongs to [wayne-debate](../wayne-debate/SKILL.md).
-- `steering/`: what every bet reads when it opens. `product.md` holds the product's intent and an index of decisions. `baseline.md` holds what past bets took against their budget and how they failed. Both stay short.
+- `steering/`: what every bet reads when it opens. `product.md` holds project context. `baseline.md` holds what past bets took against their budget and how they failed. Both stay short.
 - `verify/`: how to run the app and prove it works. Belongs to [wayne-verify](../wayne-verify/SKILL.md).
 
 Nothing else goes in `.wayne/`.
 
 A folder named `local/` is never saved, wherever it sits in `.wayne/`. Put there what the work makes or needs along the way and is not a record: a test instance's data, caches, a browser profile, installed dependencies, raw output. These belong to one checkout, and some are large or hold secrets. Example: `bets/0007-export-pdf/local/` for one bet, `verify/runs/<run>/local/` for one verification run, `verify/local/` for what every run shares.
 
+## Project context
+
+Keep `.wayne/steering/product.md` to about one page. Start with the product's intent. Record only confirmed constraints that change how future bets are built or checked. These can include architectural boundaries, compatibility promises, shared conventions and the direction of a migration. Point to the guidance, code or history behind each constraint.
+
+Example. “New exports read the document model. Only v1 clients still use the DOM exporter (`docs/export-v2.md`).”
+
+Keep the decision index on that page. Run and check commands belong in `.wayne/verify/recipe.md`.
+
 ## The store script
 
-Run `scripts/store` (relative to this skill) from the repo. One call copies `.wayne/` back from the store when it is missing, merges what another checkout or machine saved, and saves what changed here.
+Run `scripts/store` (relative to this skill) from the checkout. It refreshes real files under `.wayne/` and saves local changes to the project's private Git history. It needs Python 3.9+, Git and rsync on macOS or Linux.
 
-- **Before the first read of `.wayne/` in a session.** A fresh clone or worktree starts without `.wayne/`, so run it before concluding that a repo has no bets, ideas or verification.
-- **After changing `.wayne/`.** Pass what happened as the message: `scripts/store "open export-pdf"`.
+- **Before reading in a fresh checkout, resuming or relying on another bet's progress**, refresh here. A workspace has the last copy it synced.
+- **After changing records**, pass what happened as the message, e.g. `scripts/store "verify export-pdf"`.
 
-If the script fails, say so in one line and carry on. In a repo that commits `.wayne/` itself it does nothing.
+All worktrees on this machine share one store lock during sync. [Opening a bet](../wayne-bet/rules/open.md) refreshes and claims its sources under that lock. Keep one writer per bet. A remote backs up the store, but the local lock cannot coordinate simultaneous claims on different machines.
+
+In a repo that commits `.wayne/` itself, the store skips mirroring. The bet command checks local worktrees and unmerged branches. Read progress in the owning checkout and commit records with the project.
+
+If a save fails, name the failure. Keep independent work local and stop anything that needs a fresh claim or a shared result. A merge conflict leaves the local edit and the other version intact. Preserve the edit separately, compare the named paths against the store, sync the agreed base and reapply the resolution. Retry the save and check it from another workspace. Never force one copy over the other.

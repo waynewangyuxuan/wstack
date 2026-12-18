@@ -1,0 +1,13 @@
+ts	decision	why	evidence	result
+2026-12-18	Open one bet for parallel workspaces	Claims and saves need one end-to-end proof	ed50fe8	Four worktrees, no scheduler
+2026-12-18	Keep the round trip as a regression check	Protect existing records and private data	.wayne/verify/scripts/test_parallel.py	2 tests pass on ed50fe8
+2026-12-18	Serialize updates on the private store directory	Every project uses one Git index and a dead owner must release the lock	1ee3a3b	Conflicting saves fail with both copies intact, four independent saves preserved
+2026-12-18	Test concurrent writers through the CLI	Both exit codes and the restored files matter	.wayne/verify/scripts/test_parallel.py	6 checks pass including four writers, Git failure, remote sync and retry
+2026-12-18	Claim a bet with one command in the target checkout	Checking before a separate save would still race	skills/wayne-bet/scripts/bet	Four opens get 0008 through 0011, one winner per idea or workspace
+2026-12-18	Prefer final outcomes over stale branches	The old wayne-models branch still said open after squash	6725c52 2f42856	Only 0008 shows up here, 14 integration checks pass
+2026-12-18	Route work by goal and workspace	The user should not have to say worktree to start another goal	skills/wayne-mode/SKILL.md	Four in flight by default at most, more on request, 87 local documentation links checked
+2026-12-18	Stop if private Git rules exclude a record	Refreshing would erase the only copy	cf3f752	Evidence log preserved, retry works, 15 tests pass
+2026-12-18	Read final outcomes even when the integration branch is not checked out	A squash can leave only an outdated open record visible	03e9b08	15 tests pass with either branch mounted
+2026-12-18	Reject inconsistent tracking modes before writes	A stale worktree could start a second number sequence	5a8ea1e	16 checks pass including a branch predating tracked .wayne
+2026-12-18	Bind the checkout before remote backup	Rejecting a push must not free the workspace	3eaf262	All 17 checks pass including retry and branch switch
+2026-12-18	Close after independent review and clean checkout runs	Exercise both macOS system tools and current Homebrew tools	3be159b .wayne/verify/scripts/test_parallel.py	17/17 with Python 3.9.6 and 17/17 with Python 3.15.2, no worktree residue
