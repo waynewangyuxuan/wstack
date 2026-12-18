@@ -6,7 +6,7 @@ The user asks what is open or which bets have moved recently.
 
 ## Do
 
-1. Use `git worktree list` and the available `.wayne/bets/*/bet.md` headers. Match each bet to its recorded branch and count it once. Prefer the copy in its own worktree. Only consider `status: open`.
+1. Run `scripts/bet list` from [wayne-bet](../../wayne-bet/SKILL.md). It reads local records without switching workspaces. Use the owning checkout for each log. Flag unknown paths or records you could not refresh.
 2. Take the later of the last substantive log entry and the last commit for that goal. Use either source when the other is unavailable.
    - In `log.tsv`, count a decision, verification result or newly identified blocker. Ignore routine saves.
    - In Git, use the branch from `bet.md` if it still contains the opening commit. Inspect `git log --first-parent --no-merges --date=short-local --format='%ad %h %s' <commit>..<branch>`. Skip inherited history, branch syncs and unrelated changes.

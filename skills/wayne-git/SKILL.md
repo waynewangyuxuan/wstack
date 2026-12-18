@@ -19,6 +19,7 @@ Git is the history. Keep checkpoints easy to review and revert. Deliver one PR p
 
 | When | Read |
 |---|---|
+| A second goal needs its own checkout, or a bet's worktree may be ready to remove | [worktrees](rules/worktree.md) |
 | About to commit; unsure whether this is a checkpoint; writing a message | [commit](rules/commit.md) |
 | Writing a spike, scratch script, experiment output or working note; closing a bet | [disposable](rules/disposable.md) |
 | Opening or updating a PR | [pr](rules/pr.md) |

@@ -29,9 +29,13 @@ Keep the decision index on that page. Run and check commands belong in `.wayne/v
 
 ## The store script
 
-Run `scripts/store` (relative to this skill) from the repo. One call copies `.wayne/` back from the store when it is missing, merges what another checkout or machine saved, and saves what changed here.
+Run `scripts/store` (relative to this skill) from the checkout. It refreshes real files under `.wayne/` and saves local changes to the project's private Git history. It needs Python 3.9+, Git and rsync on macOS or Linux.
 
-- **Before the first read of `.wayne/` in a session.** A fresh clone or worktree starts without `.wayne/`, so run it before concluding that a repo has no bets, ideas or verification.
-- **After changing `.wayne/`.** Pass what happened as the message: `scripts/store "open export-pdf"`.
+- **Before reading in a fresh checkout, resuming or relying on another bet's progress**, refresh here. A workspace has the last copy it synced.
+- **After changing records**, pass what happened as the message, e.g. `scripts/store "verify export-pdf"`.
 
-If the script fails, say so in one line and carry on. In a repo that commits `.wayne/` itself it does nothing.
+All worktrees on this machine share one store lock during sync. [Opening a bet](../wayne-bet/rules/open.md) refreshes and claims its sources under that lock. Keep one writer per bet. A remote backs up the store, but the local lock cannot coordinate simultaneous claims on different machines.
+
+In a repo that commits `.wayne/` itself, the store skips mirroring. The bet command checks local worktrees and unmerged branches. Read progress in the owning checkout and commit records with the project.
+
+If a save fails, name the failure. Keep independent work local and stop anything that needs a fresh claim or a shared result. A merge conflict leaves the local edit and the other version intact. Preserve the edit separately, compare the named paths against the store, sync the agreed base and reapply the resolution. Retry the save and check it from another workspace. Never force one copy over the other.

@@ -1,6 +1,6 @@
 ---
 name: wayne-mode
-description: Wayne's working style. One goal at a time, from request to proof. Use for /wayne-mode, "wayne mode", or when the user asks to work in Wayne's style.
+description: Wayne's working style. Take one goal per workspace from request to proof. Use for /wayne-mode, "wayne mode", or when the user asks to work in Wayne's style.
 mode: true
 icon: bolt
 color: green
@@ -9,7 +9,7 @@ reminder: Which business goal does this move to running and proven?
 
 # Wayne mode
 
-Take one goal from request to proof. Work on one bet at a time. On return, resume the open bet you were working on in this checkout. If several are open, match the goal and branch before continuing.
+Take one goal from request to proof. Work on one bet at a time in each workspace. On return, match the open bet to this checkout by goal and branch.
 
 Under time pressure, shrink the change. Get one real path working and prove it before optional engineering and polish. Keep the project's contracts and conventions throughout.
 
@@ -17,12 +17,15 @@ Read each linked skill once when it first applies, then only the rules the curre
 
 ## Intake
 
-While this mode is on, run this on every new request, before the first edit. Skip it for a standalone question, a project overview or a small local fix outside a bet.
+While this mode is on, run this on every new request, before the first edit. A standalone question or overview needs no bet. When discussion turns into implementation, run intake then, even mid-conversation.
 
-1. Once per session, run the store script per [wayne-store](../wayne-store/SKILL.md). A fresh clone or worktree starts without `.wayne/`, and the script copies it back.
-2. List each separate need, one line each. Set aside anything explicitly deferred. Continue the current bet, adding needs that serve its goal as scopes. If no bet is open, [open one bet](../wayne-bet/SKILL.md) directly for the first goal requested now and include its related needs.
-3. Save every remaining need through [wayne-idea](../wayne-idea/SKILL.md). In each idea's `Context`, distinguish work the user wants next in this run from suggestions for later.
-4. Check every need against the bet and saved ideas. Tell the user in a line or two where each went, then continue the current bet. “Captions go in the current PDF export. I've saved tag search to do next in this run and dark mode for later.”
+1. Refresh the checkout per [wayne-store](../wayne-store/SKILL.md) and check open bets per [wayne-bet](../wayne-bet/SKILL.md). A small local fix in a free workspace can go straight to the change loop.
+2. List each separate need, one line each. Set aside anything explicitly deferred. Group needs serving the same goal as scopes of one bet.
+3. Finish the current bet here by default. Resume a matching goal where it lives. Open the first new goal in a free workspace. If another goal must start before this one finishes, [give it a separate worktree](../wayne-git/rules/worktree.md). Ask about timing only if it changes that choice.
+4. Save every remaining need through [wayne-idea](../wayne-idea/SKILL.md). In each idea's `Context`, distinguish work the user wants next in this run from suggestions for later.
+5. Check every need against the bets and saved ideas. Tell the user in a line or two where each went, then continue. “Captions go in the current PDF export. I've saved tag search to do next in this run and dark mode for later.”
+
+Keep the number of goals a person follows manageable. Three or four concurrent bets are plenty. At four, queue the next independent goal as an idea unless the user wants more in flight. An inactive bet still owns its workspace. A prepared workspace alone says nothing about whether an agent has started.
 
 ## Route
 
@@ -30,7 +33,7 @@ While this mode is on, run this on every new request, before the first edit. Ski
 |---|---|
 | Project overview or recent work across bets | Read [project activity](rules/project.md). An overview never changes which bet you are working on. |
 | Resuming or accepting existing work | Recover the goal. For the current bet, [restore its context](../wayne-bet/SKILL.md) even if it has been quiet. Inspect the current diff and check which evidence still applies. Resume at the first gap. |
-| Small local fix | Use the change loop without opening a bet. The bug rule still applies to one-line fixes. |
+| Small local fix | Keep the workspace rule even for one line. The bug rule still applies. |
 | Feature, refactor or research | [wayne-bet](../wayne-bet/SKILL.md) runs the goal from open to close. Use the loop for each code change. |
 | Something is broken | Reproduce it per the bug rule in [wayne-verify](../wayne-verify/SKILL.md) before fixing it. |
 | A question about how or why something works | Read only. Trace the components and boundaries with `file:line`. For intent use `git blame -L`, `git log --follow` and the PR or ticket. Label reasons direct, supported, inferred or speculative. Say what is missing. |

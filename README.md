@@ -14,9 +14,18 @@ They reflect how I build software with agents, and what it takes for me to trust
 
 I don't ask an agent to keep a permanent memory of the whole repo. A document that tries to stand for the whole repo goes stale, and every run pays to read it. The codebase itself is the best memory: what was built and how lives in the code, and why lives in its history. One short page of the product's intent and decisions is all every run reads.
 
-So the agent works in runs, which these skills call bets. A run has one goal, and two things change while it runs. The codebase grows clean, one verified commit at a time. Beside it, the run's own workspace collects whatever helps reach the goal: notes, scratch scripts, raw output. It can be messy and fall out of step with the code; that is what it is for. When the goal is reached, the run closes. What should last, such as a check worth keeping or a decision worth one line, moves into the repo. The rest stays in the run's record.
+The agent works in runs, which these skills call [bets](skills/wayne-bet/SKILL.md). The codebase grows clean, one verified commit at a time. Each bet keeps its notes, scratch scripts and raw output in its own folder under `.wayne/bets/`. That folder can be messy and fall out of step with the code. When the bet closes, what should last, such as a check worth keeping or a decision worth one line, moves into the repo. The rest stays in the bet's record.
 
-A run reads only its own workspace. Past runs are not read by default; they are there when I want to go back and see what an agent did and why.
+By default the agent reads only the current bet's record. I can go back to earlier bets to see what an agent did and why.
+
+## Bets and workspaces
+
+- **One bet, one goal.**
+- **One workspace, one bet at a time.**
+- **One project, multiple concurrent bets.**
+- **One bet, as many scopes as needed.**
+
+The main Git checkout and each linked worktree count as separate workspaces. If the goal is to send and receive a chat message, the UI and the API are two scopes of the same bet. An unrelated login fix that needs to run alongside chat gets its own bet in another worktree. I usually keep at most three or four goals in flight.
 
 ## Write your own skills
 
@@ -49,9 +58,22 @@ This is for existing users. No rush, show me when it works.
 Keep the current editor UI.
 ```
 
-`wayne-mode` splits the request into separate needs. What is done now becomes a **bet**: one run of agent work toward one goal, with a budget that says how you take part and how urgent it is. Settle the risky parts first, build in checkable steps, and stop when the goal is proven or the bet needs more of you than the budget says. Needs outside that goal are saved as ideas for later.
+`wayne-mode` groups needs that serve the same goal into one **bet**. Its budget says how you take part and how urgent it is. Settle the risky parts first, build in checkable steps, and stop when the goal is proven or the bet needs more of you than the budget says. Work that can wait is saved as an idea for later.
 
 Passing checks is **green**. Running the real user path and inspecting the result is **proven**. The agent sets up the repo's verification recipe so it can do both.
+
+<details>
+<summary><b>Use Wayne mode by default</b></summary>
+
+To opt in across projects, put this short instruction in your agent's personal instructions. Codex reads <code>~/.codex/AGENTS.md</code> by default. Claude Code uses <code>~/.claude/CLAUDE.md</code>.
+
+```text
+Use wayne-mode by default in every project unless I opt out.
+Read its SKILL.md once per session. Follow Intake on each new request,
+including when a discussion turns into implementation.
+```
+
+</details>
 
 ## Skills
 
@@ -84,7 +106,7 @@ Skills keep their main instructions short and load detailed rules when needed. P
 git -C ~/wayne-store remote add origin <your private repo>
 ```
 
-Each save pulls first, so several machines can share the store. On a new machine, clone that repo to `~/wayne-store`.
+Each checkout refreshes its own files on sync. The [bet command](skills/wayne-bet/rules/open.md) coordinates concurrent opens on one machine. The store uses Git, rsync and Python 3.9+ on macOS or Linux. On a new machine, clone the private repo to `~/wayne-store`. Avoid simultaneous claims from separate machines.
 
 </details>
 
