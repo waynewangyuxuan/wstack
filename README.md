@@ -117,7 +117,9 @@ The mirror skips all `local/` directories. Repos that track `.wayne/` themselves
 <details>
 <summary><b>Make changes</b></summary>
 
-Edit `skills/`. To try a change from this checkout:
+Edit `skills/`. Run [`scripts/check-links`](scripts/check-links) to check inline Markdown links to files in this README and the skills. Links from installed skills must stay within `skills/`. Pass one or more Markdown files to check just those files. The command flags links into `.wayne/**/local/` even when the target exists here. It skips external URLs and heading fragments.
+
+To try a change from this checkout:
 
 ```bash
 npx skills add .

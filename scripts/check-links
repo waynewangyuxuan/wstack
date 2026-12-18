@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Check inline Markdown links to local files in wstack."""
+import argparse
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Iterator
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / "skills"
+LINK = re.compile(r'\]\(\s*(?:<([^>]+)>|((?:[^()\s]|\([^()]*\))+))(?:\s+"[^"]*")?\s*\)')
+
+
+def links(document: Path) -> Iterator[tuple[int, str]]:
+    fence = ""
+    for number, line in enumerate(document.read_text(encoding="utf-8").splitlines(), 1):
+        if fence:
+            if line.strip().startswith(fence) and not line.strip().strip(fence[0]):
+                fence = ""
+            continue
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if marker:
+            fence = marker[1]
+            continue
+        for match in LINK.finditer(re.sub(r"(`+).*?\1", "", line)):
+            yield number, match[1] or match[2]
+
+
+def target_error(document: Path, path: Path) -> str:
+    target = (document.parent / path).resolve()
+    if path.is_absolute() or not target.is_relative_to(ROOT):
+        return "expected a relative link inside the checkout"
+    if document.resolve().is_relative_to(SKILLS) and not target.is_relative_to(SKILLS):
+        return "expected a relative link inside skills/"
+    parts = target.relative_to(ROOT).parts
+    if parts[:1] == (".wayne",) and "local" in parts[1:]:
+        return "checkout-only material"
+    if not target.exists():
+        return "missing target"
+    return ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files", nargs="*", type=Path, help="defaults to README.md and skills/**/*.md")
+    documents = parser.parse_args().files or [ROOT / "README.md", *sorted(SKILLS.rglob("*.md"))]
+    checked = failed = 0
+    for document in documents:
+        if not document.is_file():
+            print(f"{document}: missing document", file=sys.stderr)
+            failed += 1
+            continue
+        for line, link in links(document):
+            url = urlsplit(link)
+            if url.scheme == "file":
+                reason = "machine-specific link"
+            elif url.scheme or url.netloc or not url.path:
+                continue
+            else:
+                reason = target_error(document, Path(unquote(url.path)))
+            if reason:
+                print(f"{os.path.relpath(document)}:{line}: {reason}: {link}", file=sys.stderr)
+                failed += 1
+            else:
+                checked += 1
+    print(f"{checked} local links resolved, {failed} errors")
+    return int(failed != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

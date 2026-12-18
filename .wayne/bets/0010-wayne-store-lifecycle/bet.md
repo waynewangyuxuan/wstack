@@ -26,7 +26,7 @@ Rabbit holes:
 
 Scopes:
 - Preserve ordinary working material in the existing record and document recovery (downhill).
-- Audit prior closes and integrate a recurring task where maintainers will find it (uphill).
-- Check from a fresh workspace that the working notes and recovery steps travel without the large artifacts (uphill).
+- Audit prior closes and integrate a recurring task where maintainers will find it (downhill).
+- Check from a fresh workspace that the working notes and recovery steps travel without the large artifacts (downhill).
 
 Outcome:

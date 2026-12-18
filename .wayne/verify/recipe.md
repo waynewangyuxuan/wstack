@@ -8,7 +8,8 @@ Run from this checkout.
 
 ```sh
 git diff --check
-python3 -B .wayne/verify/scripts/test_parallel.py -v
+scripts/check-links
+python3 -B -m unittest discover -s .wayne/verify/scripts -v
 ```
 
 ## Launch

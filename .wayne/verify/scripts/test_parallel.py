@@ -310,6 +310,42 @@ class Worktrees(unittest.TestCase):
             self.assertEqual(self.git(root, "status", "--porcelain"), "")
         self.assertEqual((self.main / ".wayne/verify/local/cache").read_text(), "private\n")
 
+    def test_recover_closed_bet_in_fresh_clones(self):
+        (self.main / "app.txt").write_text("trial build\n")
+        self.git(self.main, "add", "app.txt")
+        self.git(self.main, "commit", "-qm", "app")
+        revision = self.git(self.main, "rev-parse", "HEAD")
+        project = self.home / "project.git"
+        self.git(self.home, "clone", "-q", "--bare", str(self.main), str(project))
+        self.git(self.main, "remote", "add", "origin", str(project))
+        self.call(self.main, IDEA, "export", "Package the app", "Ship it", "Try a zip")
+        path = Path(self.claim(self.main, "export").stdout.strip())
+        bet = self.main / path
+        (bet / "notes/results.txt").write_text("attempt 1 failed\nattempt 2 worked\n")
+        (bet / "notes/build.sh").write_text(
+            f"mkdir -p local\ngit -C ../../.. archive --format=zip {revision} > local/app.zip\n")
+        self.call(bet, "sh", "notes/build.sh")
+        original = (bet / "local/app.zip").read_bytes()
+        (bet / "summary.md").write_text("[Results](notes/results.txt)\nRebuild with `sh notes/build.sh`.\n")
+        record = bet / "bet.md"
+        record.write_text(record.read_text().replace("status: open", "status: done"))
+        self.call(self.main, STORE, "close")
+        self.assertNotIn("local/", self.git(self.store, "ls-tree", "-r", "--name-only", "HEAD"))
+
+        other = self.home / "reader"
+        mirror = self.home / "second store"
+        for source, target in ((project, other), (self.store, mirror)):
+            self.git(self.home, "clone", "-q", "--no-local", str(source), str(target))
+        self.env["WAYNE_STORE"] = str(mirror)
+        self.call(other, STORE)
+        restored = other / path
+        for file in ("bet.md", "summary.md", "notes/from-export.md", "notes/results.txt", "notes/build.sh"):
+            self.assertEqual((restored / file).read_bytes(), (bet / file).read_bytes())
+        self.assertFalse((restored / "local").exists())
+        self.call(restored, "sh", "notes/build.sh")
+        self.assertEqual((restored / "local/app.zip").read_bytes(), original)
+        self.assertEqual((bet / "local/app.zip").read_bytes(), original)
+
     def test_tracked_records_stay_in_the_project(self):
         self.write(self.main, "ideas/export.md", "PDF")
         self.git(self.main, "add", ".wayne")
