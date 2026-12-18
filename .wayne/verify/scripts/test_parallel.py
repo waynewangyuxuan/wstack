@@ -119,6 +119,19 @@ class Worktrees(unittest.TestCase):
             self.assertEqual(list((root / ".wayne/bets").glob("*/log.tsv")), [root / own / "log.tsv"])
         self.assertFalse(self.store.exists())
 
+    def test_stale_worktree_cannot_start_a_second_numbering_scheme(self):
+        old = self.checkout("old")
+        self.write(self.main, "steering/product.md", "track our records")
+        self.git(self.main, "add", ".wayne")
+        self.git(self.main, "commit", "-qm", "track records")
+        self.write(old, "ideas/old.md", "local only")
+        failed = self.claim(old, check=False)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("worktrees", failed.stderr)
+        self.assertNotEqual(self.call(old, STORE, check=False).returncode, 0)
+        self.assertFalse(self.store.exists())
+        self.assertFalse(list(old.glob(".wayne/bets/*/bet.md")))
+
     def test_closed_bet_on_an_unmerged_branch_frees_only_the_workspace(self):
         self.seed()
         self.git(self.main, "add", ".wayne")
