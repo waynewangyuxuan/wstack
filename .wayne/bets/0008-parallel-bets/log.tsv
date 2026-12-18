@@ -2,3 +2,4 @@ ts	decision	why	evidence	result
 2026-12-18	Open one bet for parallel workspaces	Claims and saves need one end-to-end proof	ed50fe8	Four worktrees, no scheduler
 2026-12-18	Keep the round trip as a regression check	Protect existing records and private data	.wayne/verify/scripts/test_parallel.py	2 tests pass on ed50fe8
 2026-12-18	Serialize updates on the private store directory	Every project uses one Git index and a dead owner must release the lock	1ee3a3b	Conflicting saves fail with both copies intact, four independent saves preserved
+2026-12-18	Test concurrent writers through the CLI	Both exit codes and the restored files matter	.wayne/verify/scripts/test_parallel.py	6 checks pass including four writers, Git failure, remote sync and retry

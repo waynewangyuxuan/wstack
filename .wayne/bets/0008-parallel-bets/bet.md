@@ -23,7 +23,7 @@ Rabbit holes:
 - An older checkout missing a bet. Verify discovery and resumption from a different worktree without switching the current one.
 
 Scopes:
-- keep-saves-safe: uphill
+- keep-saves-safe: downhill
 - claim-bets-once: uphill
 - route-work-by-workspace: downhill
 - prove-four-worktrees: downhill

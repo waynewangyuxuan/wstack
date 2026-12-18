@@ -59,6 +59,57 @@ class Worktrees(unittest.TestCase):
         with ThreadPoolExecutor(len(roots)) as pool:
             return list(pool.map(together, roots))
 
+    def four(self):
+        return [self.main, self.checkout("chat"), self.checkout("login"), self.checkout("export")]
+
+    def test_simultaneous_saves(self):
+        roots = self.four()
+        for root in roots:
+            self.write(root, f"ideas/{root.name}.md", root.name)
+        self.parallel(roots, lambda p: self.call(p, STORE, p.name))
+        restored = self.checkout("review")
+        self.call(restored, STORE)
+        for root in roots:
+            self.assertEqual((restored / f".wayne/ideas/{root.name}.md").read_text(), root.name + "\n")
+        self.assertEqual(self.git(self.store, "status", "--porcelain"), "")
+
+    def test_empty_store_then_private_remote(self):
+        (self.main / ".wayne").mkdir()
+        self.call(self.main, STORE)
+        remote = self.home / "remote.git"
+        self.git(self.home, "init", "-q", "--bare", "-b", "main", str(remote))
+        self.git(self.store, "remote", "add", "origin", str(remote))
+        self.write(self.main, "ideas/export.md", "PDF")
+        self.call(self.main, STORE)
+        self.assertEqual(self.git(remote, "show", "HEAD:notes/ideas/export.md"), "PDF")
+        second = self.home / "second store"
+        self.git(self.home, "clone", "-q", str(remote), str(second))
+        self.env["WAYNE_STORE"] = str(second)
+        other = self.checkout("another")
+        self.call(other, STORE)
+        self.write(other, "ideas/export.md", "revised")
+        self.call(other, STORE)
+        self.env["WAYNE_STORE"] = str(self.store)
+        self.call(self.main, STORE)
+        self.assertEqual((self.main / ".wayne/ideas/export.md").read_text(), "revised\n")
+
+    def test_git_failure_does_not_advance_the_checkout(self):
+        self.write(self.main, "ideas/export.md", "first")
+        self.call(self.main, STORE)
+        marker = self.main / ".wayne/.store-head"
+        before = marker.read_text()
+        local = self.write(self.main, "ideas/export.md", "retry")
+        lock = self.store / ".git/index.lock"
+        lock.touch()
+        failed = self.call(self.main, STORE, check=False)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(marker.read_text(), before)
+        self.assertEqual(local.read_text(), "retry\n")
+        self.assertEqual(self.git(self.store, "show", "HEAD:notes/ideas/export.md"), "first")
+        lock.unlink()
+        self.call(self.main, STORE)
+        self.assertEqual(self.git(self.store, "show", "HEAD:notes/ideas/export.md"), "retry")
+
     def test_round_trip(self):
         self.write(self.main, "ideas/export.md", "PDF")
         self.write(self.main, "verify/local/cache", "private")
