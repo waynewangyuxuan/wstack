@@ -71,6 +71,11 @@ def snapshot(store, folder, base, subject):
         if base:
             git(store, "read-tree", base, **env)
         git(store, "add", "-A", "--", folder.name, **env)
+        ignored = git(store, "ls-files", "--others", "--ignored", "--exclude-standard",
+                      "--", folder.name, **env)
+        if ignored:
+            raise RecordError(f"private Git rules would omit these records. Move private data "
+                              f"under local/ or fix the ignore rule before syncing.\n{ignored}")
         tree = git(store, "write-tree", **env)
         if base and tree == git(store, "rev-parse", base + "^{tree}"):
             return
