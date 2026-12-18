@@ -5,7 +5,7 @@ description: Where a project's private working files live and how they are saved
 
 # Wayne store
 
-A project's working files live in `.wayne/` of its repo, kept out of the team's git through `.git/info/exclude`. `scripts/store` mirrors that folder to one private repo for all projects, `~/wayne-store/<owner>-<repo>/`, with one commit per save.
+A project's working files live in `.wayne/`. Usually `scripts/store` keeps it out of the team's Git through `.git/info/exclude` and mirrors the records to a private Git repo at `~/wayne-store/<owner>-<repo>/`. Projects that track `.wayne/` themselves use project Git. Check the destination before putting material there.
 
 ## What lives there
 
@@ -17,7 +17,11 @@ A project's working files live in `.wayne/` of its repo, kept out of the team's 
 
 Nothing else goes in `.wayne/`.
 
-A folder named `local/` is never saved, wherever it sits in `.wayne/`. Put there what the work makes or needs along the way and is not a record: a test instance's data, caches, a browser profile, installed dependencies, raw output. These belong to one checkout, and some are large or hold secrets. Example: `bets/0007-export-pdf/local/` for one bet, `verify/runs/<run>/local/` for one verification run, `verify/local/` for what every run shares.
+## What stays on this machine
+
+The mirror skips every directory named `local/`. Use it for things too costly to keep in Git, such as model weights, large datasets, compiled apps or a huge collection of generated files. Keep caches, installed dependencies, browser profiles and running instances there too. A bet can use its own `local/`, a verification run can use `verify/runs/<run>/local/`, and shared setup can use `verify/local/`.
+
+Ordinary working files, including small raw results, belong in the bet's `notes/`. Save them as they are. Keep versions, sources and recovery scripts outside `local/`. Check what is allowed in the destination. Keep credentials and unauthorized material out of both histories.
 
 ## Project context
 
@@ -36,6 +40,6 @@ Run `scripts/store` (relative to this skill) from the checkout. It refreshes rea
 
 All worktrees on this machine share one store lock during sync. [Opening a bet](../wayne-bet/rules/open.md) refreshes and claims its sources under that lock. Keep one writer per bet. A remote backs up the store, but the local lock cannot coordinate simultaneous claims on different machines.
 
-In a repo that commits `.wayne/` itself, the store skips mirroring. The bet command checks local worktrees and unmerged branches. Read progress in the owning checkout and commit records with the project.
+In a repo that commits `.wayne/` itself, the store skips mirroring. Check that project Git ignores `.wayne/**/local/` and inspect the staged paths. The bet command checks local worktrees and unmerged branches. Read progress in the owning checkout and commit records with the project.
 
 If a save fails, name the failure. Keep independent work local and stop anything that needs a fresh claim or a shared result. A merge conflict leaves the local edit and the other version intact. Preserve the edit separately, compare the named paths against the store, sync the agreed base and reapply the resolution. Retry the save and check it from another workspace. Never force one copy over the other.

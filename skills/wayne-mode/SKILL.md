@@ -37,7 +37,7 @@ Keep the number of goals a person follows manageable. Three or four concurrent b
 | Feature, refactor or research | [wayne-bet](../wayne-bet/SKILL.md) runs the goal from open to close. Use the loop for each code change. |
 | Something is broken | Reproduce it per the bug rule in [wayne-verify](../wayne-verify/SKILL.md) before fixing it. |
 | A question about how or why something works | Read only. Trace the components and boundaries with `file:line`. For intent use `git blame -L`, `git log --follow` and the PR or ticket. Label reasons direct, supported, inferred or speculative. Say what is missing. |
-| An unknown that running would answer | A spike per [wayne-git](../wayne-git/SKILL.md). Don't ask. |
+| An unknown that running would answer | Try it and keep the experiment per [wayne-bet](../wayne-bet/rules/build.md). Don't ask. |
 | Production, real users' data, an irreversible change, a public API | Pause per Autonomy (below). |
 
 ## Change loop

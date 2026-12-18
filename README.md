@@ -14,7 +14,9 @@ They reflect how I build software with agents, and what it takes for me to trust
 
 I don't ask an agent to keep a permanent memory of the whole repo. A document that tries to stand for the whole repo goes stale, and every run pays to read it. The codebase itself is the best memory: what was built and how lives in the code, and why lives in its history. One short page of the product's intent and decisions is all every run reads.
 
-The agent works in runs, which these skills call [bets](skills/wayne-bet/SKILL.md). The codebase grows clean, one verified commit at a time. Each bet keeps its notes, scratch scripts and raw output in its own folder under `.wayne/bets/`. That folder can be messy and fall out of step with the code. When the bet closes, what should last, such as a check worth keeping or a decision worth one line, moves into the repo. The rest stays in the bet's record.
+The agent works in runs, which these skills call [bets](skills/wayne-bet/SKILL.md). Each bet keeps rough notes, prompts, scripts and small results as written in its own `notes/` directory. Large datasets, model weights, compiled apps and runtime state can stay in `local/`. The record keeps the means to fetch or build them again.
+
+At [close](skills/wayne-bet/rules/close.md), the agent asks what someone will need to do again. It integrates useful logic into the existing code, tools or tests and runs them without the bet's files. The originals stay with the bet. A short `summary.md` tells the story, links to the evidence and explains what can be recovered.
 
 By default the agent reads only the current bet's record. I can go back to earlier bets to see what an agent did and why.
 
@@ -107,6 +109,8 @@ git -C ~/wayne-store remote add origin <your private repo>
 ```
 
 Each checkout refreshes its own files on sync. The [bet command](skills/wayne-bet/rules/open.md) coordinates concurrent opens on one machine. The store uses Git, rsync and Python 3.9+ on macOS or Linux. On a new machine, clone the private repo to `~/wayne-store`. Avoid simultaneous claims from separate machines.
+
+The mirror skips all `local/` directories. Repos that track `.wayne/` themselves, including wstack, use project Git instead of the mirror. Check the destination and its ignore rules before saving.
 
 </details>
 

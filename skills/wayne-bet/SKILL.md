@@ -35,6 +35,12 @@ Run `scripts/bet list` from the project to see each open bet, branch, workspace 
 
 Refresh the target checkout per [wayne-store](../wayne-store/SKILL.md) before reading its records. Open new bets through the [open rule](rules/open.md). Read only the current bet in detail unless asked for a [project overview](../wayne-mode/rules/project.md).
 
+## What stays with a bet
+
+Under `.wayne/bets/<NNNN>-<name>/`, keep the goal and outcome in `bet.md` and decisions in `log.tsv`. Use `notes/` freely from the first experiment. Keep rough notes, prompts, scripts, small inputs and original results as written. Save them as you go. Put bulky or machine-specific material in [local/](../wayne-store/SKILL.md) and keep the means to get it back in the record.
+
+At [close](rules/close.md), integrate useful work into the project and write a short `summary.md` to guide a future reader through the originals. Read past summaries and notes only when a question calls for them.
+
 ## Bet context
 
 Use a few lines under `Context` in `bet.md` for constraints someone needs to finish this goal. Name the paths that must agree even if they share no code. Point out deliberate differences and where to check. Update or remove a line when the facts change. Keep decisions and evidence in `log.tsv`.

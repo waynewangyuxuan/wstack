@@ -1,33 +1,39 @@
 # Close a bet
 
-Closing turns what the bet learned into things the next bet will use, and removes everything else. A packaged result nobody will read is not packaged.
+A future reader should be able to follow the work. The next person doing the same task should be able to use what it taught us without opening the bet.
 
 ## When
 
-The goal is proven, or the budget is spent.
+The goal is proven or the budget is spent. Check the original goal against the evidence, including any later corrections. A pilot can be a checkpoint while the bet stays open.
 
-## Do
+## What belongs in the project?
 
-1. Decide the outcome. Done: wayne-verify proved the goal. Dropped: the budget was spent and the user gave no more. Dropped work that should continue becomes a new idea or a new bet, reshaped, never the same bet carried over.
-2. Package in a separate pass, ideally a fresh subagent given `bet.md`, `log.tsv` and the diff, so the agent that did the work doesn't grade it. Keep only conclusions the bet actually tested.
-   - **Project context.** Review `Context` in `bet.md`. Update `steering/product.md` only where a confirmed finding changes how future bets should work. Leave goal-specific details in `bet.md`.
-   - **Decisions.** A decision future work must respect becomes one line in `steering/product.md`: number, date, short noun-phrase title, status, and a pointer to the PR or commit that holds its context and consequences. A reversed decision is marked superseded with a pointer to its replacement, never deleted.
-   - **Baseline.** One line in `steering/baseline.md`: the bet, its budget against what it took of the user, and the main way it went wrong.
-   - **Why.** The reasoning the team needs goes into the PR description, per wayne-git.
-   - **Features.** Update the feature entries this bet touched, per wayne-verify.
-3. Go through each spike. One that drives a real path or checks a real dependency and will be needed again is adopted per wayne-verify's adopt rule. The rest are deleted.
-4. Delete `notes/` and the spikes in one commit per wayne-git, then run `check-disposable` until it is clean.
-5. Sort what is in the bet's `local/` by whether it can be made again. Cheap to make again: delete it. Costly to make again: leave it. Cannot be made again and still needed: move it into the repo. For the first two, `bet.md` says what it was for and how to make it again.
-6. Leave other bets and queued ideas intact. Only retire an idea when the user has withdrawn it or this bet fulfilled it.
-7. Write three lines under Outcome in `bet.md`: what the user can do now, what was cut, what was learned. Set `status: done` or `status: dropped`. Save per [wayne-store](../../wayne-store/SKILL.md).
-8. Check whether to [keep the worktree](../../wayne-git/rules/worktree.md). Hand back to wayne-mode with the outcome and any remaining dependency.
+Review the work in a separate pass, ideally with a fresh subagent given `bet.md`, `log.tsv` and the diff. Look through the notes, experiments and commands that actually worked, including anything easy to miss outside the diff.
 
-## Example
+1. Name a concrete task someone will do again. Look for reusable logic, an explanation worth keeping near the code, or a script or check you had to recreate. Leave one-off material in `notes/`. A bet can have nothing to integrate.
+2. Find how the project handles that task today. Apply [Always Day One](../../wayne-code/rules/day-one.md). If both needs had been known at the start, where would they live? Bring the useful part up to the project's standards there. Reshape the affected tools or directories when needed, combining overlap and updating callers, docs and tests together. Keep unrelated areas alone. For checks, follow [wayne-verify](../../wayne-verify/rules/adopt.md).
+3. Use the normal project entry point without the bet's files or the author's private setup. Check the new use and any existing use you changed. Record the destination, command and result in `log.tsv`, or briefly say why nothing needed integrating.
 
-Bad. The bet ends with `notes/plan-v3.md`, two spike scripts and a long progress file left behind, and the next bet starts by rereading all of them.
+Example. A scratch script retries failed imports. The project already has an importer. Share its parser and add retry to the existing command, then run both a normal import and a retry. The original experiment can stay in the bet. No project code imports it.
 
-Good. The spike that calls the real payment sandbox becomes `verify sandbox-check`. The decision to store no card data becomes decision 4 in `steering/product.md`, pointing at the PR. The baseline gains "checkout-retry: budget no rush, show when done; stopped for the user twice; the sandbox rate limit was found late". The sandbox recordings in `local/` are deleted, and `bet.md` names the command that records them again. Notes and spikes are gone, and `check-disposable` is clean.
+## What stays with the bet?
 
-## Check
+Keep working notes, source ideas and small results in their original form. Preserve useful evidence from [disposable project files](../../wayne-git/rules/disposable.md) before removing them. Leave bulky resources in [local/](../../wayne-store/SKILL.md) as needed. Keep recovery steps outside it. Check recovery before any cleanup. Flag the only copy of an irreplaceable input and leave it intact.
 
-`check-disposable` exits 0, `notes/` is gone, `local/` holds only what `bet.md` names, `bet.md` has an outcome and a final status, and `steering/` grew by at most a few lines.
+Write `summary.md` for someone returning months later. A small fix can take a few sentences.
+
+- Tell the reader what decision or problem started the work, what changed the answer, the outcome and any limits.
+- Link from the questions they might ask to the original notes, evidence and maintained tools. Mention what was integrated and why. Leave the files where they are.
+- For experiments or omitted materials, include a recovery table. Group related files. Give the purpose, original location or version, and the exact command, prompt or source to use. Distinguish retrieving an original, producing a new result and a gap that cannot be filled.
+
+| Material | What to keep or run | What comes back |
+|---|---|---|
+| Large model in `local/` | Run `python3 notes/fetch.py` with the revision and checksum pinned in the script | The same weights while the source is available |
+| Trial answers | See `notes/replies.jsonl` and `notes/prompt.md` | The file preserves the originals. Rerunning gives new answers. |
+
+## Finish
+
+1. From a fresh reader's perspective, follow the important links and try the recovery steps without relying on the old checkout. Name unavailable inputs. A commit on a discarded branch alone is insufficient.
+2. Update touched [feature entries](../../wayne-verify/rules/features.md). Put only confirmed constraints and decisions future bets must respect in `steering/product.md`. Give each decision a number, date, short title, status and link to its PR or commit. Mark reversed decisions superseded and point to their replacements. Add one line to `steering/baseline.md` on budget, user involvement and the main pitfall. Carry the team's reasoning into the PR.
+3. In `bet.md`, write what the user can do now, what was cut and what was learned under Outcome. Set `status: done` for a proven goal or `status: dropped` for an exhausted budget. Reshape any further work on a dropped goal as a new idea or bet. Leave other bets and queued ideas intact. Retire only ideas fulfilled or withdrawn. Save per [wayne-store](../../wayne-store/SKILL.md).
+4. Run `scripts/check-disposable` from wayne-git. Check that it exits cleanly and the saved record contains the summary and supporting files. Check whether to [keep the worktree](../../wayne-git/rules/worktree.md). Hand the outcome and remaining dependencies back to wayne-mode.

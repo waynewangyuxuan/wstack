@@ -11,12 +11,13 @@ budget: "No rush. Open the bet now. Discuss what to keep and how to recover it w
 
 Goal: A reader in a fresh workspace can revisit a closed bet, understand the decision it was meant to inform and recover the work behind it. Closing stays lightweight.
 Baseline: The store skips every local/ directory. The close rules remove notes/. In 0009 the reusable cases survived, but much of the reasoning, scripts and original results stayed in one checkout.
-No-gos: Leave 0009 and its materials untouched. Keep private evidence and credentials out of project history. Agree on the design with Wayne before implementation.
+No-gos: Leave 0009 and its materials untouched. Keep private evidence and credentials out of project history. No automatic migration of existing local/ directories.
 Context:
 - Wayne's priority is the cost of keeping large artifacts in Git. Use model weights, large datasets and compiled app builds as examples for local/. Defer the separate private archive question.
 - 0009-wstack-eval remains open on its own branch. Its working summary at c500c3b asks which tasks Wayne can delegate under a constrained model choice. That bet owns the trials. This one owns how their evidence survives.
-- Could we leave notes and scripts as written and only add a summary.md at close? Try judging a short narrative and index by whether a reader can find each experiment's materials. A recovery table could name the script, prompt or source for each group, especially anything removed.
-- The [alternatives](../../debates/0003-bet-work-history/brainstorm.md), [debate](../../debates/0003-bet-work-history/summary.md) and [recovery checks](../../debates/0003-bet-work-history/checks.md) inform the choice. No policy adopted yet.
+- Leave ordinary notes and scripts as written. Add a short narrative and index in summary.md with a recovery table for experiments and omitted materials.
+- Wayne's close question adds a second reader. A maintainer who has never opened the bet must be able to use the useful part through the project's own tools. Reconsider the affected organization under Always Day One.
+- The [alternatives](../../debates/0003-bet-work-history/brainstorm.md), [debate](../../debates/0003-bet-work-history/summary.md) and [recovery checks](../../debates/0003-bet-work-history/checks.md) inform the choice.
 - Most projects use a private store. wstack tracks .wayne/ in project Git. Check wayne-bet, wayne-git and wayne-store together. Verify what a fresh reader can actually recover in each case.
 
 Rabbit holes:
@@ -24,7 +25,8 @@ Rabbit holes:
 - Keep the recovery method outside local/. Check that a reader can locate the exact model revision, fetch the dataset version or rebuild the app from a pinned commit. Flag any original artifact that a rebuild cannot replace.
 
 Scopes:
-- Agree with Wayne on what should survive a lost checkout and how much work closing should take (uphill).
+- Preserve ordinary working material in the existing record and document recovery (downhill).
+- Audit prior closes and integrate a recurring task where maintainers will find it (uphill).
 - Check from a fresh workspace that the working notes and recovery steps travel without the large artifacts (uphill).
 
 Outcome:
