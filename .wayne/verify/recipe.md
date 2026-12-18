@@ -1,4 +1,4 @@
-Checked at: acad1cf
+Checked at: ea099c3
 
 # wstack verification
 
@@ -7,8 +7,8 @@ Checked at: acad1cf
 Run from this checkout.
 
 ```sh
-git diff --check
 scripts/check-links
+git diff --check
 python3 -B -m unittest discover -s .wayne/verify/scripts -v
 ```
 
@@ -21,6 +21,8 @@ The test command starts each CLI in its own temporary Git repository with a priv
 Run `command -v git && command -v rsync && command -v python3 && test -x skills/wayne-store/scripts/store`. The suite resolves skill paths from this checkout.
 
 ## Drive
+
+Use [bet records](features/bet-records.md) to check a saved experiment, rebuild a local artifact and test the installed skills' links.
 
 Run `python3 -B .wayne/verify/scripts/test_parallel.py -v Worktrees.test_round_trip` to save a record, restore it elsewhere, delete it and verify independent additions survive. Run the full suite for record handling changes.
 

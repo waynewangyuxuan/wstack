@@ -26,3 +26,9 @@ python3 -B .wayne/bets/0010-wayne-store-lifecycle/notes/pilot-links.py
 ```
 
 实测首行是 `18 targets, 9 present, 9 missing`。9 个缺口都在该 bet 的 `local/` 下。那一轮仍在进行。这个结果说明一份导读可以在作者本机能用，换个工作区却缺一半原件。
+
+把新版 [check-links](../../../../scripts/check-links) 放到只含 `c500c3b` 这条分支的临时克隆里，运行 `scripts/check-links .wayne/bets/0009-wstack-eval/summary.md`。命令退出 1，报告 12 处引用，去重后是同样的 9 个文件。项目命令逐处报错，方便修正导读。这里的分析脚本按文件计数，方便估算怎么找回材料。
+
+## 怎样确认检查器不会因为作者本地有文件就放行？
+
+独立复核发现了两个例外。给链接加单引号或括号标题时，检查器漏掉了目标。另一个例子在 `local/` 放了一条指回已保存文件的符号链接，原实现只检查最终目标。运行 `python3 -B .wayne/verify/scripts/test_links.py -v Links.test_local_links_with_titles_or_symlinks`，`eb0adbc` 的三个样例都错误地退出 0，`ea099c3` 中每个样例都退出 1，测试通过。

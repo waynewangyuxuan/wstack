@@ -102,15 +102,15 @@ Craft and tools:
 <details>
 <summary><b>Where the working files live</b></summary>
 
-Skills keep their main instructions short and load detailed rules when needed. Project context, bets, ideas, and verification live in `.wayne/`, excluded from the team's git through `.git/info/exclude`. `wayne-store` mirrors each project's `.wayne/` to one private repo, `~/wayne-store/`, so it has history and survives a lost machine. Add a private remote there to back it up:
+Project context, bets, ideas and verification live in `.wayne/`. Check where it goes before saving. Projects that track `.wayne/` themselves, including wstack, share the records through project Git. Check that their ignore rules cover `.wayne/**/local/`.
+
+For other projects, `wayne-store` excludes `.wayne/` from project Git through `.git/info/exclude` and mirrors the records to a private repo at `~/wayne-store/`. The mirror skips every `local/` directory. To back up the private repo, give it a private remote.
 
 ```bash
 git -C ~/wayne-store remote add origin <your private repo>
 ```
 
 Each checkout refreshes its own files on sync. The [bet command](skills/wayne-bet/rules/open.md) coordinates concurrent opens on one machine. The store uses Git, rsync and Python 3.9+ on macOS or Linux. On a new machine, clone the private repo to `~/wayne-store`. Avoid simultaneous claims from separate machines.
-
-The mirror skips all `local/` directories. Repos that track `.wayne/` themselves, including wstack, use project Git instead of the mirror. Check the destination and its ignore rules before saving.
 
 </details>
 
