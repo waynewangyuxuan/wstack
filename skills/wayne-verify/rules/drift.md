@@ -10,8 +10,8 @@ Opening a bet in a repo that already has `.wayne/verify/`.
 
 1. Read the commit on the `Checked at:` line of `recipe.md`. A recipe without that line counts as overlapping everything.
 2. List what moved since: `git log --oneline --name-only <commit>..HEAD`.
-3. Compare the list with what verification names: the Green and Launch commands, ports, environment and seed data in `recipe.md`, and the entry points and behaviors in each feature entry.
-4. No overlap: run nothing.
+3. Check whether project guidance, build configuration or CI changed what the repo requires. Compare changed code with the commands, environment and data in the recipe and the behaviors in the feature entries. Include changes to shared contracts those paths rely on.
+4. If nothing overlaps, skip the drift run. Required checks for the new work still apply.
 5. Overlap: run green and doctor, and drive the entries that overlap. Fix a stale recipe or entry now. A behavior the app lost is a regression, reported per [features](features.md).
 6. Set `Checked at:` to the current commit.
 

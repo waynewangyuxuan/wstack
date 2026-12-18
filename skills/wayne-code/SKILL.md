@@ -9,10 +9,12 @@ Write high-quality code and keep the codebase from rotting. What to build comes 
 
 ## Always
 
+Read [Landing](rules/landing.md) before your first change or review in an existing project. Apply it to every change and review. Find where the work belongs and which project decisions to preserve as you improve the design.
+
 1. **Data first.** Name the core types and data structures before logic. Make invalid states unrepresentable.
 2. **Guard the boundary, trust the inside.** Validate, handle errors and test where data enters or leaves a domain. Inside it, typed data and pure functions.
 3. **Delete before you add.** The smallest diff that solves it. One home per decision. Code this change touches gets fixed in this change, small.
-4. **Build it as if it were day one.** A new requirement reshapes the design; never stack A on top of B. A new API migrates every caller and deletes the old one in the same change.
+4. **Build it as if it were day one.** Redesign the affected part in small steps as if the new requirement had been there from the start. Remove superseded paths. Keep one lean, coherent design.
 5. **Put rules in structure.** A rule written twice becomes a type, lint, test or script, and the text goes.
 6. **No comments.** A comment marks unclear code; rename or reshape instead. Keep only a why the code cannot show.
 

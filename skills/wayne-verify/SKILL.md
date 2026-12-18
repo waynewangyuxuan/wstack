@@ -1,6 +1,6 @@
 ---
 name: wayne-verify
-description: What counts as green and what counts as proven, and how to drive the real app yourself to show it. Use before saying anything works, when setting up a repo's verification, fixing a bug, or writing a test.
+description: Choose evidence for a change, run the real path and decide what is green or proven. Use when planning checks, verifying a result, setting up verification, fixing a bug or writing a test.
 ---
 
 # Wayne verify
@@ -16,6 +16,7 @@ The repo's verification lives in `.wayne/verify/`, a personal folder kept out of
 3. **Proven** means the real user path ran on real data and left evidence: the action, the resulting state, and its side effects such as files written or rows stored. A proxy, a self-report or "it compiles" is not proof.
 4. **Blocked?** Prove the blocker with one direct check before acting on it. Then ask the user once for the unlock or decision. Never route around it with fakes, copies or steps handed to the user.
 5. **Root cause.** Reproduce before fixing, and fix where the cause is. Two failed fixes that share a premise mean the premise is wrong.
+6. **Check the decision.** Use [evidence](rules/evidence.md) on every change or review. Consider all four concerns before editing and when the scope changes. Keep required checks and add targeted verification where a real risk remains. Before closing, check the final change against the constraints you identified. Report gaps.
 
 ## Read when
 

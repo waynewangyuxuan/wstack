@@ -14,10 +14,13 @@ Once per repo, write down how an agent starts the app, checks it, drives it, cap
    - **Drive.** Existing harnesses first (end-to-end specs, scripts, endpoints), then a generic one: a browser for web, a PTY or tmux for CLIs, HTTP for services.
    - **Observe.** Screenshots, terminal output, response bodies, logs, exit codes, stored state.
    - **Isolate.** A separate port, data directory or profile, so you never drive the user's own instance or data.
-2. If the checkout does not build or start, fix that first or report exactly why. Once it runs, sort its features into works, broken, and only looks like it works.
+2. If the checkout does not build or start, fix that first or report exactly why. Build coverage incrementally.
+   - **Across the repo.** Read project guidance, build entry points and CI for checks that apply regardless of the files touched. Keep those checks even on a small change. Reuse this baseline until the inputs change.
+   - **Across this change.** Ask which paths must agree for the goal to hold. Look for shared business rules, configuration and data, including independent implementations. Use [evidence](evidence.md) to choose the checks.
+   - **On the user path.** Drive the entry point at hand. Add a new recipe step only when the existing recipe cannot run or observe the case.
 3. Create `.wayne/verify/` and add `.wayne/` to `.git/info/exclude` unless the repo is yours and you choose to commit it.
 4. Write `.wayne/verify/recipe.md` with five sections, each from what step 1 found, no placeholders:
-   - **Green.** The exact fast-check commands.
+   - **Green.** The exact fast-check commands. List slower required checks separately here with their triggers.
    - **Launch.** The command that starts an isolated instance, how to tell it is ready, and how to stop it.
    - **Doctor.** One read-only check that this instance is ours, up and the right build. Run it before driving and after anything surprising.
    - **Drive.** The commands that act on the app, using stable handles: labels, routes, prompt strings, not coordinates.
@@ -26,6 +29,8 @@ Once per repo, write down how an agent starts the app, checks it, drives it, cap
 6. Run the recipe end to end once: green, launch, doctor, drive one real path, capture, clean up, then confirm the evidence still exists. A recipe never executed is a draft. Then write `Checked at: <commit>` as the first line of `recipe.md`, the commit it ran on.
 
 ## Example
+
+A new event status changes what attendees can see. Keep the required build and smoke checks. Compare the agenda with the email digest, which uses its own query. Add the missing digest check to the recipe. Leave unrelated features alone.
 
 Bad. "Start the server and check the page loads." No command, no port, no way to tell it is ready, no isolation from the user's running app.
 
