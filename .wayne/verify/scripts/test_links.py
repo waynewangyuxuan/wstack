@@ -52,6 +52,19 @@ class Links(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("summary.md:1: checkout-only material: local/run.txt", result.stderr)
 
+    def test_local_links_with_titles_or_symlinks(self):
+        bet = self.root / ".wayne/bets/trial"
+        (bet / "local").mkdir(parents=True)
+        (bet / "result.md").write_text("saved")
+        (bet / "local/link.md").symlink_to("../result.md")
+        record = bet / "summary.md"
+        for link in ("local/run.md 'single title'", "local/run.md (title)", "local/link.md"):
+            with self.subTest(link=link):
+                record.write_text(f"[run]({link})\n")
+                result = self.check(record)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("checkout-only material: local/", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
