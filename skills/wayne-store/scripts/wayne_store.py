@@ -133,12 +133,15 @@ def restore(store, mine, shared):
         os.replace(new.name, mine / ".store-head")
 
 
-def update(message, change=None):
+def update(message, change=None, on_saved=None):
     root = Path(git(".", "rev-parse", "--show-toplevel"))
     mine = root / ".wayne"
     if tracks_records(root):
         if change:
-            return change(mine)
+            result = change(mine)
+            if on_saved:
+                on_saved(result)
+            return result
         print("store: this repo commits .wayne itself; nothing to mirror")
         return
 
@@ -171,9 +174,15 @@ def update(message, change=None):
                     copy_records(store / name, staged)
                 result = change(staged)
                 snapshot(store, staged, head(store), subject)
+            if on_saved:
+                on_saved(result)
             restore(store, mine, store / name)
         if remote and head(store):
-            git(store, "push", "-q", "origin", "HEAD")
+            try:
+                git(store, "push", "-q", "origin", "HEAD")
+            except subprocess.CalledProcessError as error:
+                raise RecordError(f"{message} saved locally. Private push failed. "
+                                  f"Retry scripts/store.\n{error.stderr}") from error
         if change:
             return result
         print(f"store: synced {name}")

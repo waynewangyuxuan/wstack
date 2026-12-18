@@ -203,8 +203,12 @@ def main():
             raise RecordError("open a bet on a named branch with a commit")
         if len(set(args.ideas)) != len(args.ideas):
             raise RecordError("name each idea once")
-        folder = update(f"open {args.name}", lambda files: create(files, spaces, here, args))
-        here.binding.write_text(folder + "\n")
+        def bind(folder):
+            with tempfile.NamedTemporaryFile(mode="w", dir=here.binding.parent, delete=False) as new:
+                new.write(folder + "\n")
+            Path(new.name).replace(here.binding)
+
+        folder = update(f"open {args.name}", lambda files: create(files, spaces, here, args), bind)
         print(f".wayne/bets/{folder}")
 
 
