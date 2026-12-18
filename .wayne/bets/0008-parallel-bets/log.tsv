@@ -10,3 +10,4 @@ ts	decision	why	evidence	result
 2026-12-18	Read final outcomes even when the integration branch is not checked out	A squash can leave only an outdated open record visible	03e9b08	15 tests pass with either branch mounted
 2026-12-18	Reject inconsistent tracking modes before writes	A stale worktree could start a second number sequence	5a8ea1e	16 checks pass including a branch predating tracked .wayne
 2026-12-18	Bind the checkout before remote backup	Rejecting a push must not free the workspace	3eaf262	All 17 checks pass including retry and branch switch
+2026-12-18	Close after independent review and clean checkout runs	Exercise both macOS system tools and current Homebrew tools	3be159b .wayne/verify/scripts/test_parallel.py	17/17 with Python 3.9.6 and 17/17 with Python 3.15.2, no worktree residue

@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 from: [user-request]
 repo: https://github.com/waynewangyuxuan/wstack.git
 branch: parallel-bets
@@ -29,3 +29,6 @@ Scopes:
 - prove-four-worktrees: downhill
 
 Outcome:
+Four simultaneous CLI writers claimed distinct goals, saved progress and restored all four logs. Concurrent claims for the same workspace or idea produced a single winner.
+Kept scheduling, cross-machine locking and automatic worktree removal out of scope. Users can opt into a default mode in their provider's instructions.
+Independent review uncovered four edge cases, now covered by regression tests. All 17 cases passed on two clean clones with Python 3.9 and 3.15.
