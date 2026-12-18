@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import re
+import shutil
+import sys
+import tempfile
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "wayne-store/scripts"))
+from wayne_store import RecordError, exclusive, git, head, origin, run, update
+
+
+@dataclass(frozen=True)
+class Workspace:
+    root: Path
+    branch: str
+    binding: Path
+    held: str
+
+
+@dataclass(frozen=True)
+class Bet:
+    folder: str
+    status: str
+    branch: str
+    sources: tuple
+    goal: str
+
+
+def workspaces(root):
+    for entry in git(root, "worktree", "list", "--porcelain", "-z").split("\0\0"):
+        if not entry:
+            continue
+        fields = dict(item.split(" ", 1) for item in entry.split("\0") if " " in item)
+        path = Path(fields["worktree"])
+        if not (path / ".git").exists():
+            continue
+        branch = fields.get("branch", "").removeprefix("refs/heads/")
+        binding = Path(git(path, "rev-parse", "--absolute-git-dir")) / "wayne-bet"
+        held = binding.read_text().strip() if binding.is_file() else ""
+        yield Workspace(path, branch, binding, held)
+
+
+def read_bet(file, text):
+    header, sep, body = text.removeprefix("---\n").partition("\n---\n")
+    fields = dict(line.split(": ", 1) for line in header.splitlines() if ": " in line)
+    if not sep or fields.get("status") not in {"open", "done", "dropped"}:
+        raise RecordError(f"check status and front matter in {file}")
+    sources = tuple(s.strip() for s in fields.get("from", "[]").strip("[]").split(",") if s.strip())
+    goal = next((line[6:] for line in body.splitlines() if line.startswith("Goal: ")), "")
+    return Bet(file.parent.name, fields["status"], fields.get("branch", ""), sources, goal)
+
+
+def unmounted_bets(spaces, records):
+    root = spaces[0].root
+    if not git(root, "ls-files", "--", ".wayne"):
+        return
+    live = {s.branch for s in spaces}
+    refs = git(root, "for-each-ref", "--no-merged=HEAD", "--format=%(refname)", "refs/heads")
+    for ref in refs.splitlines():
+        branch = ref.removeprefix("refs/heads/")
+        if branch in live:
+            continue
+        paths = git(root, "ls-tree", "-r", "--name-only", ref, "--", ".wayne/bets/")
+        for path in paths.splitlines():
+            if not re.fullmatch(r"\.wayne/bets/[0-9]+-[^/]+/bet\.md", path):
+                continue
+            file = Path(path)
+            previous = records.get(file.parent.name)
+            if not previous or (previous.status == "open" and previous.branch == branch):
+                yield read_bet(file, git(root, "show", f"{ref}:{path}") + "\n")
+
+
+def inventory(spaces, staged=None):
+    records = {}
+    highest = 0
+    roots = [(s.branch, s.root / ".wayne") for s in spaces] if staged is None else [("", staged)]
+    for branch, files in roots:
+        for folder in (files / "bets").glob("[0-9]*-*"):
+            number = folder.name.split("-", 1)[0]
+            if not number.isdigit():
+                continue
+            highest = max(highest, int(number))
+            file = folder / "bet.md"
+            if file.is_file():
+                bet = read_bet(file, file.read_text())
+                previous = records.get(bet.folder)
+                if not previous or (previous.status == "open" and
+                                    (bet.status != "open" or bet.branch == branch)):
+                    records[bet.folder] = bet
+    if staged is None:
+        for bet in unmounted_bets(spaces, records):
+            highest = max(highest, int(bet.folder.split("-", 1)[0]))
+            records[bet.folder] = bet
+    return records, highest
+
+
+def list_bets(spaces):
+    records, _ = inventory(spaces)
+    print("bet\tbranch\tworkspace\tgoal")
+    for key, bet in sorted(records.items()):
+        if bet.status != "open":
+            continue
+        owner = next((s for s in spaces if s.held == key), None)
+        if not owner and bet.branch:
+            owner = next((s for s in spaces if s.branch == bet.branch), None)
+        print(f"{key}\t{bet.branch or '?'}\t{owner.root if owner else '?'}\t{bet.goal}")
+
+
+def check_claim(records, here, request):
+    if here.held and here.held not in records:
+        raise RecordError(f"locate {here.held} before reusing this workspace ({here.binding})")
+    for bet in records.values():
+        if set(request.ideas).intersection(bet.sources):
+            raise RecordError(f"idea already claimed by {bet.folder} on {bet.branch}")
+        if bet.status != "open":
+            continue
+        if not bet.branch:
+            raise RecordError(f"identify the branch for {bet.folder} first")
+        if bet.branch == here.branch or bet.folder == here.held:
+            raise RecordError(f"workspace already belongs to {bet.folder} on {bet.branch}")
+        if bet.folder.split("-", 1)[1] == request.name or bet.goal == request.goal:
+            raise RecordError(f"already open as {bet.folder} on {bet.branch}")
+
+
+def create(files, spaces, here, request):
+    if any(p.is_symlink() for p in (files, files / "bets", files / "ideas")):
+        raise RecordError("expected real record directories")
+    tracked = files == here.root / ".wayne"
+    records, highest = inventory(spaces, None if tracked else files)
+    check_claim(records, here, request)
+    ideas = [files / "ideas" / f"{slug}.md" for slug in request.ideas]
+    for idea in ideas:
+        if not idea.is_file() or idea.is_symlink():
+            raise RecordError(f"missing or already claimed idea: {idea.stem}")
+    folder = files / "bets" / f"{highest + 1:04d}-{request.name}"
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+        draft = Path(tmp) / folder.name
+        draft.mkdir()
+        (draft / "bet.md").write_text(f"""---
+status: open
+from: [{', '.join(request.ideas) or 'user-request'}]
+repo: {origin(here.root) or here.root}
+branch: {here.branch}
+commit: {head(here.root)[:12]}
+opened: {date.today()}
+budget: {json.dumps(request.budget, ensure_ascii=False)}
+---
+# {request.name}
+
+Goal: {request.goal}
+Baseline:
+No-gos:
+Context:
+
+Rabbit holes:
+
+Scopes:
+
+Outcome:
+""")
+        (draft / "log.tsv").write_text("ts\tdecision\twhy\tevidence\tresult\n")
+        for idea in ideas:
+            (draft / "notes").mkdir(exist_ok=True)
+            shutil.copyfile(idea, draft / "notes" / f"from-{idea.name}")
+        draft.rename(folder)
+    for idea in ideas:
+        idea.unlink()
+    return folder.name
+
+
+def slug(value):
+    if not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", value):
+        raise argparse.ArgumentTypeError("use lowercase words joined by dashes")
+    return value
+
+
+def line(value):
+    if not value.strip() or len(value.splitlines()) != 1:
+        raise argparse.ArgumentTypeError("expected one non-empty line")
+    return value.strip()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="List open bets or claim one for this checkout.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list")
+    opening = commands.add_parser("open")
+    opening.add_argument("name", type=slug)
+    opening.add_argument("goal", type=line)
+    opening.add_argument("budget", type=line)
+    opening.add_argument("ideas", nargs="*", type=slug)
+    args = parser.parse_args()
+    root = Path(git(".", "rev-parse", "--show-toplevel"))
+    common = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    with exclusive(common):
+        spaces = list(workspaces(root))
+        if args.command == "list":
+            return list_bets(spaces)
+        here = next(s for s in spaces if s.root == root)
+        if not here.branch or not head(root):
+            raise RecordError("open a bet on a named branch with a commit")
+        if len(set(args.ideas)) != len(args.ideas):
+            raise RecordError("name each idea once")
+        folder = update(f"open {args.name}", lambda files: create(files, spaces, here, args))
+        here.binding.write_text(folder + "\n")
+        print(f".wayne/bets/{folder}")
+
+
+run(main)

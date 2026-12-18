@@ -19,7 +19,8 @@ def git(repo, *args, **env):
 
 def origin(repo):
     if "origin" in git(repo, "remote").splitlines():
-        return git(repo, "remote", "get-url", "origin")
+        url = git(repo, "remote", "get-url", "origin")
+        return re.sub(r"^(https?://)[^/]*@", r"\1", url)
     return ""
 
 
@@ -69,7 +70,7 @@ def snapshot(store, folder, base, subject):
         env = dict(GIT_INDEX_FILE=str(Path(tmp) / "index"), GIT_WORK_TREE=str(folder.parent))
         if base:
             git(store, "read-tree", base, **env)
-        git(store, "add", "-fA", "--", folder.name, **env)
+        git(store, "add", "-A", "--", folder.name, **env)
         tree = git(store, "write-tree", **env)
         if base and tree == git(store, "rev-parse", base + "^{tree}"):
             return
@@ -95,6 +96,10 @@ def sync(store, mine, name, subject):
             staged = Path(tmp) / name
             copy_records(mine, staged)
             snapshot(store, staged, base, subject)
+    restore(store, mine, shared)
+
+
+def restore(store, mine, shared):
     if not mine.exists() and not shared.exists():
         return
     shared.mkdir(exist_ok=True)
@@ -103,13 +108,15 @@ def sync(store, mine, name, subject):
     if revision:
         with tempfile.NamedTemporaryFile(mode="w", dir=mine, delete=False) as new:
             new.write(revision + "\n")
-        os.replace(new.name, marker)
+        os.replace(new.name, mine / ".store-head")
 
 
-def update(message):
+def update(message, change=None):
     root = Path(git(".", "rev-parse", "--show-toplevel"))
     mine = root / ".wayne"
     if git(root, "ls-files", "--", ".wayne"):
+        if change:
+            return change(mine)
         print("store: this repo commits .wayne itself; nothing to mirror")
         return
 
@@ -124,7 +131,7 @@ def update(message):
                 out.write("\n.wayne/\n")
         if not (store / ".git").exists():
             git(store, "init", "-q", "-b", "main")
-        if git(store, "status", "--porcelain"):
+        if (store / ".git/MERGE_HEAD").exists() or git(store, "status", "--porcelain"):
             raise RecordError(f"inspect unsaved changes in {store} before syncing")
         remote = origin(store)
         if remote:
@@ -132,16 +139,29 @@ def update(message):
             git(store, "fetch", "-q", "origin")
             if git(store, "branch", "-r", "--list", f"origin/{branch}"):
                 merge(store, f"origin/{branch}", "Sync the private store")
-        sync(store, mine, name, f"{name}: {message}")
+        subject = f"{name}: {message}"
+        sync(store, mine, name, subject)
+        if change:
+            with tempfile.TemporaryDirectory() as tmp:
+                staged = Path(tmp) / name
+                staged.mkdir()
+                if (store / name).exists():
+                    copy_records(store / name, staged)
+                result = change(staged)
+                snapshot(store, staged, head(store), subject)
+            restore(store, mine, store / name)
         if remote and head(store):
             git(store, "push", "-q", "origin", "HEAD")
+        if change:
+            return result
         print(f"store: synced {name}")
 
 
 def run(command):
+    name = Path(sys.argv[0]).name
     try:
         command()
     except subprocess.CalledProcessError as error:
-        sys.exit(f"store: {error.stderr or error.stdout or error}")
+        sys.exit(f"{name}: {error.stderr or error.stdout or error}")
     except (OSError, RecordError) as error:
-        sys.exit(f"store: {error}")
+        sys.exit(f"{name}: {error}")

@@ -9,6 +9,8 @@ from threading import Barrier
 
 SKILLS = Path(__file__).resolve().parents[3] / "skills"
 STORE = SKILLS / "wayne-store/scripts/store"
+BET = SKILLS / "wayne-bet/scripts/bet"
+IDEA = SKILLS / "wayne-idea/scripts/idea"
 
 
 class Worktrees(unittest.TestCase):
@@ -61,6 +63,134 @@ class Worktrees(unittest.TestCase):
 
     def four(self):
         return [self.main, self.checkout("chat"), self.checkout("login"), self.checkout("export")]
+
+    def claim(self, root, *ideas, check=True):
+        return self.call(root, BET, "open", root.name, "Finish " + root.name, "No rush", *ideas, check=check)
+
+    def open_four(self):
+        roots = self.four()
+        opened = self.parallel(roots, lambda p: self.claim(p, p.name))
+        paths = [Path(r.stdout.strip()) for r in opened]
+        self.assertEqual(sorted(p.name[:4] for p in paths), ["0008", "0009", "0010", "0011"])
+        for root, path in zip(roots, paths):
+            self.assertTrue(path.name.endswith("-" + root.name))
+            self.assertTrue((root / path / f"notes/from-{root.name}.md").exists())
+            self.assertFalse((root / f".wayne/ideas/{root.name}.md").exists())
+            self.assertEqual((root / path / "log.tsv").read_text(), "ts\tdecision\twhy\tevidence\tresult\n")
+        listing = self.call(roots[-1], BET, "list").stdout.splitlines()[1:]
+        self.assertEqual(len(listing), 4)
+        for root, path in zip(roots, paths):
+            branch = self.git(root, "branch", "--show-current")
+            self.assertIn(f"{path.name}\t{branch}\t{root}\tFinish {root.name}", listing)
+        return list(zip(roots, paths))
+
+    def seed(self):
+        self.write(self.main, "bets/0007-finished/bet.md", "---\nstatus: done\n---\n# finished")
+        for name in ("notes", "chat", "login", "export"):
+            self.write(self.main, "ideas/" + name + ".md", "Finish " + name)
+
+    def test_four_open_save_and_resume(self):
+        self.seed()
+        self.call(self.main, STORE, "seed")
+        opened = self.open_four()
+        for root, path in opened:
+            with (root / path / "log.tsv").open("a") as log:
+                log.write(f"today\tverify\tgoal\ttest\t{root.name}\n")
+            self.write(root, "verify/local/private", root.name)
+        roots = [p for p, _ in opened]
+        self.parallel(roots, lambda p: self.call(p, STORE, "save " + p.name))
+        self.parallel(roots, lambda p: self.call(p, STORE))
+        for root, own in opened:
+            self.assertEqual((root / ".wayne/verify/local/private").read_text(), root.name + "\n")
+            self.assertEqual(self.git(root, "status", "--porcelain"), "")
+            for peer, path in opened:
+                self.assertIn(f"test\t{peer.name}\n", (root / path / "log.tsv").read_text())
+            retry = self.claim(root, root.name, check=False)
+            self.assertNotEqual(retry.returncode, 0)
+            self.assertIn(own.name, retry.stderr)
+        self.assertEqual(self.git(self.store, "status", "--porcelain"), "")
+
+    def test_tracked_project_allocates_across_live_worktrees(self):
+        self.seed()
+        self.git(self.main, "add", ".wayne")
+        self.git(self.main, "commit", "-qm", "track records")
+        opened = self.open_four()
+        for root, own in opened:
+            self.assertEqual(list((root / ".wayne/bets").glob("*/log.tsv")), [root / own / "log.tsv"])
+        self.assertFalse(self.store.exists())
+
+    def test_closed_bet_on_an_unmerged_branch_frees_only_the_workspace(self):
+        self.seed()
+        self.git(self.main, "add", ".wayne")
+        self.git(self.main, "commit", "-qm", "track records")
+        self.git(self.main, "branch", "next")
+        record = self.main / self.claim(self.main).stdout.strip() / "bet.md"
+        self.git(self.main, "add", ".wayne")
+        self.git(self.main, "commit", "-qm", "open bet")
+        self.git(self.main, "switch", "-q", "next")
+        args = (BET, "open", "search", "Find a note", "No rush")
+        self.assertIn("0008-notes", self.call(self.main, *args, check=False).stderr)
+        self.git(self.main, "switch", "-q", "main")
+        record.write_text(record.read_text().replace("status: open", "status: done"))
+        self.git(self.main, "commit", "-qam", "close bet")
+        self.git(self.main, "switch", "-q", "next")
+        self.assertEqual(self.call(self.main, *args).stdout.strip(), ".wayne/bets/0009-search")
+        self.assertFalse(self.store.exists())
+
+    def test_an_old_branch_cannot_reopen_a_finished_bet(self):
+        self.seed()
+        self.git(self.main, "add", ".wayne")
+        self.git(self.main, "commit", "-qm", "track records")
+        self.git(self.main, "switch", "-qc", "feature")
+        record = self.main / self.claim(self.main).stdout.strip() / "bet.md"
+        self.git(self.main, "add", ".wayne")
+        self.git(self.main, "commit", "-qm", "start")
+        self.git(self.main, "switch", "-q", "main")
+        self.git(self.main, "merge", "--squash", "feature")
+        record.write_text(record.read_text().replace("status: open", "status: done"))
+        self.git(self.main, "commit", "-qam", "deliver")
+        self.assertNotIn("0008-notes", self.call(self.main, BET, "list").stdout)
+        self.checkout("feature-copy")
+        self.git(self.home / "feature-copy", "switch", "-q", "feature")
+        self.assertNotIn("0008-notes", self.call(self.main, BET, "list").stdout)
+
+    def test_simultaneous_opens_in_one_workspace(self):
+        results = self.parallel(["chat", "notes", "login", "export"], lambda name:
+            self.call(self.main, BET, "open", name, "Finish " + name, "No rush", check=False))
+        self.assertEqual(sorted(r.returncode for r in results), [0, 1, 1, 1])
+        self.assertEqual(len(list(self.store.glob("notes/bets/*/bet.md"))), 1)
+
+    def test_one_winner_for_a_shared_idea(self):
+        self.call(self.main, IDEA, "shared", "One user goal", "Why", "Context")
+        roots = self.four()
+        self.parallel(roots, lambda p: self.call(p, STORE))
+        outcomes = self.parallel(roots, lambda p: self.claim(p, "shared", check=False))
+        self.assertEqual(sorted(r.returncode for r in outcomes), [0, 1, 1, 1])
+        for lost in [r for r in outcomes if r.returncode]:
+            self.assertIn("claimed", lost.stderr)
+        self.assertEqual(len(list(self.store.glob("notes/bets/*/notes/from-shared.md"))), 1)
+        self.assertFalse((self.store / "notes/ideas/shared.md").exists())
+
+    def test_invalid_second_source_consumes_nothing(self):
+        self.write(self.main, "ideas/first.md", "first")
+        self.call(self.main, STORE, "seed")
+        for last in ("missing", "first", "../unsafe"):
+            self.assertNotEqual(self.claim(self.main, "first", last, check=False).returncode, 0)
+        self.assertTrue((self.main / ".wayne/ideas/first.md").exists())
+        self.assertFalse(list(self.store.glob("notes/bets/*/bet.md")))
+
+    def test_switching_branch_does_not_free_the_workspace(self):
+        held = self.main / self.claim(self.main).stdout.strip() / "bet.md"
+        self.git(self.main, "switch", "-qc", "new-branch")
+        args = (BET, "open", "search", "Find a note", "No rush")
+        blocked = self.call(self.main, *args, check=False)
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn("0001-notes", blocked.stderr)
+        self.git(self.main, "switch", "-q", "main")
+        held.write_text(held.read_text().replace("status: open", "status: done"))
+        self.call(self.main, STORE)
+        self.git(self.main, "switch", "-q", "new-branch")
+        self.assertEqual(self.call(self.main, *args).stdout.strip(), ".wayne/bets/0002-search")
 
     def test_simultaneous_saves(self):
         roots = self.four()

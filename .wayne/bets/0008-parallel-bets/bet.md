@@ -24,7 +24,7 @@ Rabbit holes:
 
 Scopes:
 - keep-saves-safe: downhill
-- claim-bets-once: uphill
+- claim-bets-once: downhill
 - route-work-by-workspace: downhill
 - prove-four-worktrees: downhill
 
