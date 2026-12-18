@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 from: [user-request]
 repo: https://github.com/waynewangyuxuan/wstack.git
 branch: wayne-store-lifecycle
@@ -30,3 +30,6 @@ Scopes:
 - Check from a fresh workspace that the working notes and recovery steps travel without the large artifacts (downhill).
 
 Outcome:
+- A fresh reader can start at [summary.md](summary.md), find original material and run the recovery checks. Maintainers can check links or repeat the store test without this bet.
+- Left 0009, older records and installed skills alone. No new mirror, automatic cleanup or numeric size cutoff. A rebuild cannot reproduce an earlier model answer.
+- Repeated work belongs at the project's normal entry point. Keeping the rough experiment alongside the decision lets a later reader audit what happened.
