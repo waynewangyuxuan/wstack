@@ -7,3 +7,4 @@ ts	decision	why	evidence	result
 2026-12-18	Prefer final outcomes over stale branches	The old wayne-models branch still said open after squash	6725c52 2f42856	Only 0008 shows up here, 14 integration checks pass
 2026-12-18	Route work by goal and workspace	The user should not have to say worktree to start another goal	skills/wayne-mode/SKILL.md	Four in flight by default at most, more on request, 87 local documentation links checked
 2026-12-18	Stop if private Git rules exclude a record	Refreshing would erase the only copy	cf3f752	Evidence log preserved, retry works, 15 tests pass
+2026-12-18	Read final outcomes even when the integration branch is not checked out	A squash can leave only an outdated open record visible	03e9b08	15 tests pass with either branch mounted

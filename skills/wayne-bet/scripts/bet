@@ -71,13 +71,20 @@ def unmounted_bets(spaces, records):
                 continue
             file = Path(path)
             previous = records.get(file.parent.name)
-            if not previous or (previous.status == "open" and previous.branch == branch):
-                yield read_bet(file, git(root, "show", f"{ref}:{path}") + "\n")
+            if not previous or previous.status == "open":
+                yield branch, read_bet(file, git(root, "show", f"{ref}:{path}") + "\n")
 
 
 def inventory(spaces, staged=None):
     records = {}
     highest = 0
+
+    def include(branch, bet):
+        previous = records.get(bet.folder)
+        if not previous or (previous.status == "open" and
+                            (bet.status != "open" or bet.branch == branch)):
+            records[bet.folder] = bet
+
     roots = [(s.branch, s.root / ".wayne") for s in spaces] if staged is None else [("", staged)]
     for branch, files in roots:
         for folder in (files / "bets").glob("[0-9]*-*"):
@@ -87,15 +94,11 @@ def inventory(spaces, staged=None):
             highest = max(highest, int(number))
             file = folder / "bet.md"
             if file.is_file():
-                bet = read_bet(file, file.read_text())
-                previous = records.get(bet.folder)
-                if not previous or (previous.status == "open" and
-                                    (bet.status != "open" or bet.branch == branch)):
-                    records[bet.folder] = bet
+                include(branch, read_bet(file, file.read_text()))
     if staged is None:
-        for bet in unmounted_bets(spaces, records):
+        for branch, bet in unmounted_bets(spaces, records):
             highest = max(highest, int(bet.folder.split("-", 1)[0]))
-            records[bet.folder] = bet
+            include(branch, bet)
     return records, highest
 
 
