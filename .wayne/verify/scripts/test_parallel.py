@@ -240,6 +240,20 @@ class Worktrees(unittest.TestCase):
         self.call(self.main, STORE)
         self.assertEqual(self.git(self.store, "show", "HEAD:notes/ideas/export.md"), "retry")
 
+    def test_store_ignore_cannot_erase_an_unsaved_record(self):
+        self.write(self.main, "ideas/base.md", "base")
+        self.call(self.main, STORE)
+        local = self.write(self.main, "verify/evidence.log", "keep this")
+        exclude = self.store / ".git/info/exclude"
+        exclude.write_text("*.log\n")
+        result = self.call(self.main, STORE, check=False)
+        self.assertTrue(local.exists(), result.stdout + result.stderr)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("evidence.log", result.stderr)
+        exclude.write_text("")
+        self.call(self.main, STORE)
+        self.assertEqual(self.git(self.store, "show", "HEAD:notes/verify/evidence.log"), "keep this")
+
     def test_round_trip(self):
         self.write(self.main, "ideas/export.md", "PDF")
         self.write(self.main, "verify/local/cache", "private")
